@@ -22,7 +22,9 @@ raw_feature_bc_matrix.h5, keeping Cell Ranger's cell calls; libraries.tsv points
 Cell Ranger does not call are dropped and counted; n_called is Cell Ranger's called-cell count. GSE157278 has no
 route: it is excluded, and as a public-FASTQ dataset it would go through Cell Ranger if it were included again.
 
-Usage: python 00_deposited_input.py <dataset>
+Usage: python 00_deposited_input.py <dataset>   (Perez, GSE135779_adult, GSE135779_paediatric or GSE298578)
+Variables: SC_META_DATA, the data folder download.sh and cellranger/ write to; PEREZ_DIR, the GSE174188 folder, where
+cellranger/ is $SC_META_DATA/cellranger/Perez or a link to it; REF_DIR, 10x Genomics' refdata-gex-GRCh38-2024-A.
 
 Copied from the autoimmune atlas. Changes are marked CHANGED (sc-meta-analysis):
   - datasets: the four lupus cohorts; the Sjögren's routes (GSE253568, GSE316482, HRA003613) are removed;
@@ -48,7 +50,7 @@ import scipy.sparse as sp
 from config import DEV_ROOT, INPUT_ROOT, REF_DIR, env_path, log, write_10x_h5
 
 # CHANGED (sc-meta-analysis): Perez (labels and Cell Ranger outputs) is read from PEREZ_DIR, the GEO deposits and the
-# GSE298578 Cell Ranger outputs from this project's data folder, SC_META_DATA (README.md, Variables)
+# GSE298578 Cell Ranger outputs from this project's data folder, SC_META_DATA
 PEREZ = env_path("PEREZ_DIR", "the GSE174188 folder (raw/GSE174188.h5ad from CELLxGENE and cellranger/<library>/)")
 DATA = env_path("SC_META_DATA", "the data folder (GSE135779/, GSE298578/, cellranger/GSE298578/)")
 RAW = {

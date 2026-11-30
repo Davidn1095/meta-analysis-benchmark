@@ -2,6 +2,8 @@
 # Download the raw data of one source, on a machine with internet access (on a cluster, the login node, in tmux: the
 # compute nodes have none), into the layout the steps read. One script for every source.
 # Usage: bash pipeline_py/download.sh <SOURCE> [STREAMS]
+# Variables, in the environment or in pipeline_py/site.env: SC_META_DATA, the data folder (every source but
+# GSE174188_cellxgene), and PEREZ_DIR, the GSE174188 folder (GSE174188_cellxgene).
 #   GSE135779            the GEO deposit (Nehar-Belaid et al. 2020) to $SC_META_DATA/GSE135779/raw/extracted/: the
 #                        per-sample barcodes, genes and matrix files of GSE135779_RAW.tar, with the series' one gene
 #                        list, GSE135779_genes.tsv.gz, copied beside every sample's matrix; log
@@ -17,7 +19,7 @@
 #                        names it. The files, their sizes, SHA-256 and addresses are listed in
 #                        pipeline_py/inputs/GSE174188_hca_fastq.tsv, with the Cell Ranger sample name of each (the FASTQ
 #                        name before _S<n>). A library's folder is then quantified with cellranger/cr_library.sh in its
-#                        FASTQ-folder mode (README.md). STREAMS parallel downloads (default 3); LIBS="<library> ..." for
+#                        FASTQ-folder mode (its header). STREAMS parallel downloads (default 3); LIBS="<library> ..." for
 #                        some libraries only; log $SC_META_DATA/logs/download_GSE174188_fastq.log
 #   GSE298578            (or any <DATASET> with pipeline_py/inputs/<DATASET>_sra_runs.tsv) the SRA runs listed there
 #                        (column run) to $SC_META_DATA/downloads/<DATASET>/sra/, with STREAMS parallel prefetch streams
@@ -42,7 +44,7 @@ set -uo pipefail
 SRC=${1:-}; STREAMS=${2:-3}
 P=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck disable=SC1091
-source "$P/lib/site_env.sh"; load_site_env "$P/site.env"   # the installation's paths (README.md, Variables)
+source "$P/lib/site_env.sh"; load_site_env "$P/site.env"   # the installation's paths
 
 # fetch <url> <destination> <bytes> <sha256>: download one file and check it (above)
 fetch() {
@@ -97,7 +99,7 @@ dry_log() {
 
 case $SRC in
   GSE135779)
-    B=${SC_META_DATA:?set SC_META_DATA, the data folder (README.md, Variables)}
+    B=${SC_META_DATA:?set SC_META_DATA, the data folder}
     FETCH_LOG=$B/logs/download_GSE135779.log; dry_log FETCH_LOG
     R=$B/GSE135779/raw; GEO=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE135nnn/GSE135779/suppl
     fetch "$GEO/GSE135779_RAW.tar" "$R/GSE135779_RAW.tar" 1299783680 \
@@ -111,13 +113,13 @@ case $SRC in
     _fetch_log "GSE135779: $n samples extracted into $R/extracted, the gene list beside each"
     ;;
   GSE174188_cellxgene)
-    D=${PEREZ_DIR:?set PEREZ_DIR, the GSE174188 folder (README.md, Variables)}
+    D=${PEREZ_DIR:?set PEREZ_DIR, the GSE174188 folder}
     FETCH_LOG=$D/download_GSE174188_cellxgene.log; dry_log FETCH_LOG
     fetch https://datasets.cellxgene.cziscience.com/4118e166-34f5-4c1f-9eed-c64b90a3dace.h5ad "$D/raw/GSE174188.h5ad" \
       12218251667 7ba85edbdc033a9aeeecabe7a1cfcb0660282cc24b04f49fb52dd3825052c620
     ;;
   GSE174188_fastq)
-    B=${SC_META_DATA:?set SC_META_DATA, the data folder (README.md, Variables)}
+    B=${SC_META_DATA:?set SC_META_DATA, the data folder}
     T=$P/inputs/GSE174188_hca_fastq.tsv
     FETCH_LOG=$B/logs/download_GSE174188_fastq.log; dry_log FETCH_LOG
     export B FETCH_LOG DRY_RUN; export -f fetch _fetch_log
@@ -135,7 +137,7 @@ case $SRC in
       echo "usage: bash pipeline_py/download.sh <SOURCE> [STREAMS]; SOURCE: GSE135779, GSE174188_cellxgene," \
         "GSE174188_fastq or a dataset with pipeline_py/inputs/<DATASET>_sra_runs.tsv (GSE298578)" >&2; exit 2
     fi
-    B=${SC_META_DATA:?set SC_META_DATA, the data folder (README.md, Variables)}
+    B=${SC_META_DATA:?set SC_META_DATA, the data folder}
     D=$B/downloads/$SRC/sra
     LOG=$B/logs/download_$SRC.log
     dry_log LOG; [ "${DRY_RUN:-0}" = 1 ] || mkdir -p "$D"

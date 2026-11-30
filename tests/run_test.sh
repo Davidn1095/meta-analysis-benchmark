@@ -6,10 +6,10 @@
 #   lupus        step 04 from the saved profiles of the four lupus cohorts (per-cohort fits and merged analysis), step 05
 #                (the twelve methods), then the interferon counts of Figure 3 and the mean agreements of Figure 4
 # Usage: TEST_DATA=<folder> TEST_OUT=<folder> bash tests/run_test.sh [simulation|lupus|all] [level ...]
-#   TEST_DATA holds simulation/<level>_replicate1/ and lupus/ (the test data of the Zenodo record); TEST_OUT receives
-#   every output; levels: cp50 cs25 cp70 cp80 (default all four). The variables of README.md, Variables, are needed
-#   as for run.sh (SC_META_SIF, LOCAL_SCRATCH, and SC_META_BIND for folders Apptainer does not mount by itself);
-#   PIPELINE_OUT is set to TEST_OUT here. Prints PASS or FAIL per check and exits 1 if any fails.
+#   TEST_DATA holds simulation/<level>_replicate1/ and lupus/ (sc-meta-analysis_test_data.tar of the Zenodo record,
+#   unpacked); TEST_OUT receives every output; levels: cp50 cs25 cp70 cp80 (default all four). The variables of
+#   pipeline_py/run.sh's header are needed (SC_META_SIF, LOCAL_SCRATCH, and SC_META_BIND for folders Apptainer does not
+#   mount by itself); PIPELINE_OUT is set to TEST_OUT here. Prints PASS or FAIL per check and exits 1 if any fails.
 set -euo pipefail
 T=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)   # tests/
 P=$(cd "$T/../pipeline_py" && pwd)               # pipeline_py/

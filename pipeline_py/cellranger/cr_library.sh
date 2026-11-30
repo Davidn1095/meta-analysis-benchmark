@@ -16,6 +16,9 @@
 #     always runs with --create-bam false.
 # Usage: sbatch cr_library.sh <DATASET> <LIB> <RUN1> [<RUN2> ...]   (runs of ONE 10x library -> one Cell Ranger sample)
 #        FASTQ_DIR=<dir> SAMPLES=<name>[,<name>] sbatch cr_library.sh <DATASET> <LIB>   (10x-named FASTQs, e.g. Perez/HCA)
+#        Submitted directly, it also needs CR_SNAPSHOT=$PWD/pipeline_py/lib (from the repository root) and the variables
+#        of submit_cr.sh's header exported, as source pipeline_py/site.env does. SAMPLES: column sample of the library
+#        in inputs/GSE174188_hca_fastq.tsv. DATASET is Perez for GSE174188.
 # FASTQ_DIR mode: at job start the FASTQs are copied to the node-local disk, every file's byte size is
 # checked against the source, and only then is the copy on shared storage deleted (recorded in CLEANUP_LOG), so a
 # running job does not hold space on shared storage. A copy mismatch or too little local disk aborts the job with
@@ -25,8 +28,7 @@
 # shared storage.
 # job_localscratch.sh sweeps my leftovers on the node, gives the job its own folder and deletes it on exit or when
 # USR1 (300 s before the time limit), TERM or INT arrives; long commands run through ls_run so the signal acts at once.
-# The site's options (QOS, partition, node features, nodes to avoid) come from CR_SBATCH_OPTS, passed by submit_cr.sh
-# (README.md, Variables).
+# The site's options (QOS, partition, node features, nodes to avoid) come from CR_SBATCH_OPTS, passed by submit_cr.sh.
 #SBATCH --time=02:00:00
 #SBATCH --mem=64G
 #SBATCH --cpus-per-task=32
@@ -34,14 +36,14 @@
 #SBATCH --signal=B:USR1@300
 set -euo pipefail
 DS=$1; LIB=$2; shift 2; RUNS=("$@")
-B=${SC_META_DATA:?set SC_META_DATA (README.md, Variables)}   # CHANGED (sc-meta-analysis); from submit_cr.sh
-: "${CLEANUP_LOG:?set CLEANUP_LOG (README.md, Variables)}"   # every deletion is recorded there
+B=${SC_META_DATA:?set SC_META_DATA (header of submit_cr.sh)}   # CHANGED (sc-meta-analysis); from submit_cr.sh
+: "${CLEANUP_LOG:?set CLEANUP_LOG (header of submit_cr.sh)}"   # every deletion is recorded there
 G=$B/downloads/$DS; OUT=$B/cellranger/$DS/$LIB
 mkdir -p $B/logs/cellranger/$DS
 # shellcheck disable=SC1091
 source "${CR_SNAPSHOT:?submit cr_library.sh with submit_cr.sh}/job_localscratch.sh"   # CHANGED: frozen with the job
 LOC=$JOBTMP; FQ=$LOC/fastq; W=$LOC/work; mkdir -p $FQ $W
-REF=${REF_DIR:?set REF_DIR (README.md, Variables)}
+REF=${REF_DIR:?set REF_DIR (header of submit_cr.sh)}
 MON=$B/logs/cellranger/$DS/peak_${LIB}_${SLURM_JOB_ID}.tsv
 echo "node $(hostname) start $(date); $DS library $LIB runs ${RUNS[*]}; local $LOC ($(df -h "$LS_TMP" | tail -1 | awk '{print $4}') free)"
 # CHANGED (sc-meta-analysis): the commit this job runs from (submit_cr.sh passes it as the job comment)
@@ -53,7 +55,7 @@ FASTQ_DIR=${FASTQ_DIR:-}; SAMPLES=${SAMPLES:-$LIB}
 NCORE=${SLURM_CPUS_PER_TASK:-32}; NMEM=$(( ${SLURM_MEM_PER_NODE:-131072} / 1024 - 8 ))
 echo "cellranger --localcores $NCORE --localmem $NMEM"
 # CHANGED (sc-meta-analysis): the environment modules of the SRA Toolkit, Cell Ranger and FastQC come from
-# CR_MODULES (README.md, Variables; passed by submit_cr.sh), default the cluster used's names; set empty, none is loaded
+# CR_MODULES (passed by submit_cr.sh), default the cluster used's names; set empty, none is loaded
 # and the tools on PATH are used. Either way Cell Ranger and FastQC must run, at the versions the paper used, on this
 # node before any input is copied or deleted (on a node whose module files cannot be read, a job would otherwise fail
 # midway, as cp may not be found through PATH)
@@ -66,7 +68,7 @@ fi
 cr_v=$(cd "$LOC" && cellranger --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)
 fq_v=$(cd "$LOC" && fastqc --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)
 echo "Cell Ranger ${cr_v:-not found}, FastQC ${fq_v:-not found} (modules: ${CR_MODULES:-none, PATH})"
-[ "$cr_v" = 10.0.0 ] && [ "$fq_v" = 0.11.9 ] || { echo "ABORT: the paper used Cell Ranger 10.0.0 and FastQC 0.11.9; found ${cr_v:-no cellranger} and ${fq_v:-no fastqc} on $(hostname -s) (CR_MODULES, README.md); nothing copied or deleted"; exit 1; }
+[ "$cr_v" = 10.0.0 ] && [ "$fq_v" = 0.11.9 ] || { echo "ABORT: the paper used Cell Ranger 10.0.0 and FastQC 0.11.9; found ${cr_v:-no cellranger} and ${fq_v:-no fastqc} on $(hostname -s) (CR_MODULES, header of submit_cr.sh); nothing copied or deleted"; exit 1; }
 i=0
 if [ -n "$FASTQ_DIR" ]; then
   RUNS=(); SRC=$FASTQ_DIR
@@ -153,7 +155,7 @@ echo "all required outputs present"
 ls -la $OUT; du -sh $OUT; echo "kept files: $(find $OUT | wc -l)"
 # CHANGED (sc-meta-analysis): no failure-watcher mark; deletions logged in the project's cleanup log
 # one log line per deleted path: path, size, reason, command
-CLEANUP=${CLEANUP_LOG:?set CLEANUP_LOG (README.md, Variables)}
+CLEANUP=${CLEANUP_LOG:?set CLEANUP_LOG (header of submit_cr.sh)}
 for r in "${RUNS[@]}"; do
   for x in $G/sra/$r $G/fastq_ready/${r}_1.fastq.gz $G/fastq_ready/${r}_2.fastq.gz; do
     [ -e "$x" ] || continue

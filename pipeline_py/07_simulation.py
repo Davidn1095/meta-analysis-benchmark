@@ -31,6 +31,9 @@
 # SIM_OUT=<folder>: where the shard and timing files go, in place of $PIPELINE_OUT/py/joint/<ATLAS_RUN>/07_simulation/<SIM_DIR>.
 # Usage: STAGE=<stage> SLURM_ARRAY_TASK_ID=<replicate> python 07_simulation.py   (ATLAS_RUN=<folder of
 #        02_integration.py>, default 02_integration; after step 06); slurm/submit_simulation.sh submits a sweep
+#        One replicate of a configuration, from the repository root, OUT_TAG being its tag after an underscore:
+#        env $(awk -F'\t' '$1 == "cs25" {print $2}' pipeline_py/inputs/configurations.tsv) OUT_TAG=_cs25 STAGE=all \
+#            SLURM_ARRAY_TASK_ID=1 bash pipeline_py/run.sh 07_simulation.py
 # Output: $PIPELINE_OUT/py/joint/<ATLAS_RUN>/07_simulation/<SIM_DIR>/sim_results_kcohort<OUT_TAG>_sh<replicate>.tsv,
 #         timing<OUT_TAG>_sh<replicate>[_<stage>[_c<cohort>]].tsv (seconds per stage, peak memory of the job's
 #         processes); with STAGE=merge, sim_results_kcohort<OUT_TAG>.tsv and mcc_kcohort<OUT_TAG>.tsv. The shards and

@@ -3,7 +3,7 @@ ports the sc-best-practices notebooks (theislab/single-cell-best-practices, book
 Copied from the autoimmune atlas, github.com/Davidn1095/sle-sjd-atlas, its pipeline_py/config.py; changes are marked
 CHANGED (sc-meta-analysis). Per-library inputs are written by 00_deposited_input.py to $PIPELINE_OUT/input/<dataset>/
 (layout in its docstring).
-Paths of the installation come from environment variables (README.md, Variables), which run.sh takes from
+Paths of the installation come from environment variables (listed in run.sh's header), which run.sh takes from
 pipeline_py/site.env when that file is present; none has a default, and an unset one stops the step with its name."""
 import os
 import sys
@@ -17,7 +17,7 @@ def env_path(name, what):
     """The path in environment variable `name`; stops with a message naming it when it is unset or empty."""
     v = os.environ.get(name, "")
     if not v:
-        sys.exit(f"set {name}, {what} (README.md, Variables; on the site where the analysis ran, pipeline_py/site.env)")
+        sys.exit(f"set {name}, {what} in the environment or in pipeline_py/site.env (header of pipeline_py/run.sh)")
     return Path(v)
 
 

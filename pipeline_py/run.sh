@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run one step of the Python pipeline (pipeline_py/) in the project container (sc-meta-analysis:2026.11c).
+# Run one step of the Python pipeline (pipeline_py/) in the project container (sc-meta-analysis:2026.11d).
 # Copied from the autoimmune atlas; changes are marked CHANGED (sc-meta-analysis).
 #   bash pipeline_py/run.sh <script> [args...]            run here (login node or inside a job)
 #   bash pipeline_py/run.sh --sbatch "<sbatch options>" <script> [args...]
@@ -7,17 +7,21 @@
 # outside it, such as a test in tests/ at the repository root, by its path (absolute or from the current directory).
 # --sbatch first copies pipeline_py/ to a read-only snapshot under $PIPELINE_OUT/snapshots/, so a
 # queued or running job is never affected by later edits, then submits the step from it.
+# Variables, set in the environment or in pipeline_py/site.env (lines export VAR="${VAR:-value}"):
+#   SC_META_SIF, the container image; PIPELINE_OUT, the folder every step writes to; LOCAL_SCRATCH, a folder for
+#   temporary files; optional, SC_META_BIND, the host folders to mount (src:dest,...), and SC_META_MODULES, the
+#   environment modules to load; SC_META_GPU_CONSTRAINT, below. Any other variable is given in the step's header.
 set -euo pipefail
 # inside a job, Slurm runs a spool copy of this file: the snapshot is passed as PIPELINE_SNAPSHOT
 HERE=${PIPELINE_SNAPSHOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}
-# CHANGED (sc-meta-analysis): the installation's paths come from environment variables (README.md, Variables), set in
+# CHANGED (sc-meta-analysis): the installation's paths come from environment variables (listed above), set in
 # pipeline_py/site.env when it is present (not published; copied into each snapshot with pipeline_py/); none has a
 # default here
 # shellcheck disable=SC1091
 # CHANGED (sc-meta-analysis): a variable the caller has set keeps its value (lib/site_env.sh)
 source "$HERE/lib/site_env.sh"; load_site_env "$HERE/site.env"
-need() { [ -n "${!1:-}" ] || { echo "run.sh: set $1, $2 (README.md, Variables)" >&2; exit 1; }; }
-need SC_META_SIF "the container image sc-meta-analysis_2026.11c.sif"
+need() { [ -n "${!1:-}" ] || { echo "run.sh: set $1, $2 (Variables, in the header of pipeline_py/run.sh)" >&2; exit 1; }; }
+need SC_META_SIF "the container image sc-meta-analysis_2026.11d.sif"
 need PIPELINE_OUT "the folder every step writes to"
 SIF=$SC_META_SIF
 OUT=$PIPELINE_OUT

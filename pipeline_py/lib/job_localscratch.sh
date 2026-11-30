@@ -9,7 +9,7 @@
 #   - USR1 (sent 300 s before the time limit by --signal=B:USR1@300), TERM or INT: stops the running
 #     command's process group, deletes JOBTMP and exits 1; EXIT deletes it too
 #   - LS_KILL: background helpers (for example cr_library.sh's disk monitor), stopped on exit
-LS_TMP=${LOCAL_SCRATCH:?set LOCAL_SCRATCH, the node-local folder for temporary files (README.md, Variables)}
+LS_TMP=${LOCAL_SCRATCH:?set LOCAL_SCRATCH, the node-local folder for temporary files}
 LS_ME=$(id -un)
 LS_SQUEUE=/usr/bin/squeue            # /usr/local/bin/squeue is a site wrapper with different options
 JOBTMP=$LS_TMP/${LS_ME}_job_${SLURM_JOB_ID:-login$$}

@@ -13,6 +13,7 @@
 #   - an scDblFinder training failure, which scDblFinder reports only as a warning, stops the step.
 # Usage: python 01_quality_control.py <dataset> [--stage qc | library [i] | merge]  (no --stage: all three in one process;
 #   stages: see the driver below)
+#   REF_DIR: the folder of 10x Genomics' refdata-gex-GRCh38-2024-A reference
 # Output: $PIPELINE_OUT/py/datasets/<dataset>/01_quality_control/: cells.tsv (every labelled cell,
 #   its metrics and the outcome of each filter), libraries.tsv, samples/<sample>.h5ad (QC-passed cells, doublets
 #   included and marked), plots/<sample>.pdf

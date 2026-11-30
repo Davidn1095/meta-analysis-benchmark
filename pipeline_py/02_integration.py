@@ -23,6 +23,7 @@
 #   scvi (GPU, after merge): scVI training and latent space
 #   cluster (CPU, after scvi): neighbours and UMAP on the latent space, Leiden; writes joint.h5ad, removes the stage files
 #   (ATLAS_RUN=<folder>, default 02_integration: the output folder)
+#   REF_DIR: the folder of 10x Genomics' refdata-gex-GRCh38-2024-A reference
 # Output: $PIPELINE_OUT/py/joint/02_integration/: joint.h5ad (all kept genes; layers counts and logcounts; obsm X_pca,
 #   X_umap_unintegrated, X_scVI, X_umap; leiden clusterings), scvi_model/, scvi_history.tsv, donor_sex.tsv,
 #   confounding.tsv, excluded_genes.tsv, genes.tsv, markers_unshared.h5ad (curated markers not measured by every

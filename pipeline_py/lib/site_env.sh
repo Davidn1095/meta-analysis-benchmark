@@ -1,4 +1,4 @@
-# load_site_env <file>: reads pipeline_py/site.env (README.md, Variables), the installation's paths, without replacing a
+# load_site_env <file>: reads pipeline_py/site.env (see run.sh's header), the installation's paths, without replacing a
 # variable the caller has already set. Sourced by run.sh, download.sh, cellranger/submit_cr.sh,
 # slurm/submit_simulation.sh and tests/run_test.sh, which then call it.
 # site.env holds plain lines, one variable each ("export VAR=value" or "VAR=value"); a variable set in the environment

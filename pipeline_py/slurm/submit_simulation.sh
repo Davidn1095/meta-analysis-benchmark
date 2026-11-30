@@ -7,12 +7,12 @@
 # (--dependency=aftercorr: replicate k's next stage starts when replicate k's stage has finished successfully).
 # One snapshot of pipeline_py/ for the whole sweep (run.sh --snapshot).
 # Usage: bash pipeline_py/slurm/submit_simulation.sh [tag ...]    (no tag: every configuration in the requests table)
-#        DRY=1 prints the sbatch lines without submitting
+#        DRY=1 prints the sbatch lines without submitting; the variables are those of run.sh's header
 set -euo pipefail
 cd "$(dirname "$0")/.."   # pipeline_py/
 # shellcheck disable=SC1091
-source lib/site_env.sh; load_site_env site.env   # the installation's paths (README.md, Variables)
-OUT=${PIPELINE_OUT:?set PIPELINE_OUT, the folder every step writes to (README.md, Variables)}
+source lib/site_env.sh; load_site_env site.env   # the installation's paths
+OUT=${PIPELINE_OUT:?set PIPELINE_OUT, the folder every step writes to}
 CFG=inputs/configurations.tsv
 REQ=slurm/simulation_requests.tsv
 REQ_ROWS=$(sed '/^#/d' "$REQ")   # the requests table without its header comments

@@ -20,6 +20,10 @@
 #   celltypist (after cluster): CellTypist, fine-label dendrogram, cells table, the manual labels (copied from
 #   inputs/manual_annotation.tsv unless 03_annotation/manual_annotation.tsv exists) applied
 #   (ATLAS_RUN=<folder of 02_integration.py>, default 02_integration)
+#   REF_DIR: the folder of 10x Genomics' refdata-gex-GRCh38-2024-A reference
+# The CellTypist models are downloaded once, with internet access: apptainer exec --env
+#   CELLTYPIST_FOLDER=$PIPELINE_OUT/reference/celltypist $SC_META_SIF python -c "from celltypist import models;
+#   models.download_models(model=['Immune_All_Low.pkl', 'Immune_All_High.pkl'])" (with --bind $SC_META_BIND if set)
 # Input: $PIPELINE_OUT/py/joint/<ATLAS_RUN>/joint.h5ad (02_integration.py: scVI neighbours and UMAP, X = log1p of
 #   counts normalised by library size, layer "counts"); markers_unshared.h5ad, curated_markers_status.tsv and
 #   diagnostics/subsample.h5ad of the same step
@@ -398,7 +402,7 @@ def stage_celltypist():  # CHANGED (sc-meta-analysis): cells 87-110 and 215
     # Immune_All_High (v2, 2022-07-16) were downloaded once on the login node into CELLTYPIST_FOLDER
     missing = [m for m in ["Immune_All_Low.pkl", "Immune_All_High.pkl"] if not (Path(os.environ["CELLTYPIST_FOLDER"]) / "data" / "models" / m).exists()]  # CHANGED: as above
     if missing:  # CHANGED: as above
-        sys.exit(f"CellTypist models missing in {os.environ['CELLTYPIST_FOLDER']}: {missing}; download them on the login node")  # CHANGED: as above
+        sys.exit(f"CellTypist models missing in {os.environ['CELLTYPIST_FOLDER']}: {missing}; download them as the header of 03_annotation.py says")  # CHANGED: as above
 
     # --- cell 91 ---
     model_low = models.Model.load(model="Immune_All_Low.pkl")

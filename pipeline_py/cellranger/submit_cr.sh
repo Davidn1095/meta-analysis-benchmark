@@ -4,6 +4,10 @@
 #        LIBS="<GSM> ..." SPLIT=1 PREP_OPTS="<sbatch options>" COUNT_OPTS="<sbatch options>" bash ... submit_cr.sh GSE298578
 #        submits only the listed libraries, each as a prep job and a count job chained with --dependency=afterok;
 #        the options override the #SBATCH header and are recorded with the submission
+# Variables, in the environment or in pipeline_py/site.env: SC_META_DATA, the data folder; REF_DIR, 10x Genomics'
+#   refdata-gex-GRCh38-2024-A; LOCAL_SCRATCH, the node-local folder for temporary files; CLEANUP_LOG, the file each
+#   deletion is logged to; optional, CR_SBATCH_OPTS, the site's sbatch options, and CR_MODULES, the modules of the SRA
+#   Toolkit 3.3.0, Cell Ranger 10.0.0 and FastQC 0.11.9 (set empty, none is loaded and the tools on PATH are used).
 # cr_library.sh is submitted from a read-only snapshot, so later edits never reach a queued or running job. In a git
 # checkout it must equal its committed version: the commit is written to the snapshot (COMMIT), passed to each job as its
 # comment (printed at the top of the job log) and recorded in logs/cellranger_submitted.tsv; outside one, the checksum
@@ -12,11 +16,11 @@ set -euo pipefail
 DS=$1
 P=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 # shellcheck disable=SC1091
-source "$P/lib/site_env.sh"; load_site_env "$P/site.env"   # the installation's paths (README.md, Variables), passed on to the jobs
-B=${SC_META_DATA:?set SC_META_DATA, the data folder (README.md, Variables)}
-: "${REF_DIR:?set REF_DIR, 10x Genomics refdata-gex-GRCh38-2024-A (README.md, Variables)}"
-: "${LOCAL_SCRATCH:?set LOCAL_SCRATCH, the node-local folder for temporary files (README.md, Variables)}"
-: "${CLEANUP_LOG:?set CLEANUP_LOG, the file each deletion is logged to (README.md, Variables)}"
+source "$P/lib/site_env.sh"; load_site_env "$P/site.env"   # the installation's paths, passed on to the jobs
+B=${SC_META_DATA:?set SC_META_DATA, the data folder}
+: "${REF_DIR:?set REF_DIR, 10x Genomics refdata-gex-GRCh38-2024-A}"
+: "${LOCAL_SCRATCH:?set LOCAL_SCRATCH, the node-local folder for temporary files}"
+: "${CLEANUP_LOG:?set CLEANUP_LOG, the file each deletion is logged to}"
 export SC_META_DATA REF_DIR LOCAL_SCRATCH CLEANUP_LOG
 # CR_MODULES (optional): the environment modules cr_library.sh loads, default those of the cluster used; empty, none
 export CR_MODULES=${CR_MODULES-sra_toolkit/3.3.0 cellranger/10.0.0 fastqc/0.11.9}
