@@ -1444,6 +1444,10 @@ def sweep_numbers(res, lv, res_b, bs, bs_b):
                        ("CohortsTwo", "number of cohorts", "2"), ("CohortsTwenty", "number of cohorts", "20"),
                        ("DonorSdLow", "between-donor SD", "0.25"), ("DonorSdHigh", "between-donor SD", "0.75")]:
         n[f"SweepBest{key}"] = f3(best_mcc(ax, l))
+    four_donors = {f2(lv[("donors per cohort", "4")].loc[m, "mcc"]) for m in ("FEM", "REM")}
+    if len(four_donors) != 1:   # the text gives one value for both
+        raise SystemExit(f"FEM and REM have different MCCs with 4 donors per cohort: {sorted(four_donors)}")
+    n["SweepMccFEMREMDonorsFour"] = four_donors.pop()
     rng = {ax: a["best_range"][1] - a["best_range"][0] for ax, a in res.items()}
     n["SweepRangeCohortSpecific"] = f3(rng["proportion of cohort-specific genes"])
     n["SweepAxesNarrowWords"] = WORDS[sum(v < 0.05 for v in rng.values())]

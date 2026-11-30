@@ -105,20 +105,30 @@ def curated_markers():
     return t, m
 
 
-# batch for the DE design and the composition formula. Equal to the dataset, except for Perez,
-# where it is the authors' processing cohort (Processing_Cohort, deposited per sample; 00_deposited_input.py writes it
-# to input/Perez/donors.tsv as processing_cohort): Perez_1 to Perez_4. Perez's batches are unbalanced between SLE and
-# controls (batch 1 controls only, batch 2 mostly SLE), so the batch is modelled like a dataset.
+# batch for the DE design. Equal to the dataset, except for the two cohorts whose samples have a known batch:
+#   - Perez (GSE174188): the authors' processing cohort (Processing_Cohort, deposited per sample; 00_deposited_input.py
+#     writes it to input/Perez/donors.tsv as processing_cohort), Perez_1 to Perez_4. The batches are unbalanced between
+#     SLE and controls (batch 1 controls only, batch 2 mostly SLE);
+#   - GSE135779_paediatric: the 10x run of each sample in the table its authors published
+#     (inputs/GSE135779_paediatric_batches.tsv), GSE135779_paediatric_B1 to _B6 (B1 SLE only).
+# No batch assignment was available for the samples of GSE135779_adult and GSE298578.
 def batch_of(obs):
     """Return the batch of each cell of `obs` (columns dataset and sample_id)."""
     donors = pd.read_csv(INPUT_ROOT / "Perez" / "donors.tsv", sep="\t", dtype={"sample_id": str})
     cohort = donors.set_index("sample_id")["processing_cohort"]
+    runs = pd.read_csv(PIPELINE_DIR / "inputs" / "GSE135779_paediatric_batches.tsv", sep="\t", comment="#", dtype=str)
+    run_of = runs.set_index("sample_id")["batch"]
     perez = obs["dataset"].astype(str) == "Perez"
     batch = obs["dataset"].astype(str).copy()
     c = obs.loc[perez, "sample_id"].astype(str).map(cohort)
     if c.isna().any():
         raise ValueError(f"Perez samples without a processing cohort: {sorted(obs.loc[perez][c.isna()].sample_id.unique())[:5]}")
     batch[perez] = "Perez_" + c.astype(float).astype(int).astype(str)
+    paed = obs["dataset"].astype(str) == "GSE135779_paediatric"
+    r = obs.loc[paed, "sample_id"].astype(str).map(run_of)
+    if r.isna().any():
+        raise ValueError(f"GSE135779 paediatric samples without a batch: {sorted(obs.loc[paed][r.isna()].sample_id.unique())[:5]}")
+    batch[paed] = "GSE135779_paediatric_" + r
     return batch
 
 

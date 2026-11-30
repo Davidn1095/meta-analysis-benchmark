@@ -6,11 +6,12 @@ Twelve meta-analysis methods and a merged analysis of all donors are compared on
 
 ## Data
 
-| Dataset | Cohorts | Source |
-|---|---|---|
-| GSE174188 | one | Human Cell Atlas Data Portal, CELLxGENE |
-| GSE135779 | paediatric and adult | GEO |
-| GSE298578 | one | SRA |
+| Cohort | Cases | Controls | Source | Reference |
+|---|---|---|---|---|
+| GSE174188 | 162 | 99 | Human Cell Atlas Data Portal, CELLxGENE | [Perez et al., Science 2022](https://doi.org/10.1126/science.abf1970) |
+| GSE135779, paediatric | 33 | 11 | GEO | [Nehar-Belaid et al., Nat Immunol 2020](https://doi.org/10.1038/s41590-020-0743-0) |
+| GSE135779, adult | 7 | 5 | GEO | [Nehar-Belaid et al., Nat Immunol 2020](https://doi.org/10.1038/s41590-020-0743-0) |
+| GSE298578 | 9 | 5 | SRA | [Balasubramanian et al., Nat Immunol 2025](https://doi.org/10.1038/s41590-025-02297-2) |
 
 ## Software
 

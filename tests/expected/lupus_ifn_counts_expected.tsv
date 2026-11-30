@@ -1,196 +1,196 @@
 cell_type	method	n_sig
-CD8 effector T (TEMRA)	AWFisher	39
-CD8 effector T (TEMRA)	FEM	42
-CD8 effector T (TEMRA)	Fisher	43
+CD8 effector T (TEMRA)	AWFisher	36
+CD8 effector T (TEMRA)	FEM	44
+CD8 effector T (TEMRA)	Fisher	44
 CD8 effector T (TEMRA)	Merged	39
 CD8 effector T (TEMRA)	PR	14
-CD8 effector T (TEMRA)	REM	32
-CD8 effector T (TEMRA)	SR	18
-CD8 effector T (TEMRA)	Stouffer	43
-CD8 effector T (TEMRA)	logit	42
-CD8 effector T (TEMRA)	maxP	22
-CD8 effector T (TEMRA)	minP	27
+CD8 effector T (TEMRA)	REM	33
+CD8 effector T (TEMRA)	SR	17
+CD8 effector T (TEMRA)	Stouffer	44
+CD8 effector T (TEMRA)	logit	44
+CD8 effector T (TEMRA)	maxP	24
+CD8 effector T (TEMRA)	minP	26
 CD8 effector T (TEMRA)	rOP	30
-CD8 effector T (TEMRA)	wStouffer	43
+CD8 effector T (TEMRA)	wStouffer	44
 CD8 effector memory T	AWFisher	49
 CD8 effector memory T	FEM	50
 CD8 effector memory T	Fisher	50
 CD8 effector memory T	Merged	43
-CD8 effector memory T	PR	20
-CD8 effector memory T	REM	46
-CD8 effector memory T	SR	28
-CD8 effector memory T	Stouffer	49
+CD8 effector memory T	PR	21
+CD8 effector memory T	REM	47
+CD8 effector memory T	SR	29
+CD8 effector memory T	Stouffer	48
 CD8 effector memory T	logit	49
 CD8 effector memory T	maxP	43
 CD8 effector memory T	minP	42
 CD8 effector memory T	rOP	44
 CD8 effector memory T	wStouffer	50
-Classical monocytes	AWFisher	69
+Classical monocytes	AWFisher	70
 Classical monocytes	FEM	70
 Classical monocytes	Fisher	70
 Classical monocytes	Merged	71
-Classical monocytes	PR	23
-Classical monocytes	REM	65
+Classical monocytes	PR	21
+Classical monocytes	REM	68
 Classical monocytes	SR	41
-Classical monocytes	Stouffer	71
-Classical monocytes	logit	72
-Classical monocytes	maxP	57
-Classical monocytes	minP	68
-Classical monocytes	rOP	62
-Classical monocytes	wStouffer	72
-Cycling T&NK	AWFisher	12
-Cycling T&NK	FEM	16
-Cycling T&NK	Fisher	18
+Classical monocytes	Stouffer	70
+Classical monocytes	logit	71
+Classical monocytes	maxP	56
+Classical monocytes	minP	67
+Classical monocytes	rOP	59
+Classical monocytes	wStouffer	70
+Cycling T&NK	AWFisher	8
+Cycling T&NK	FEM	15
+Cycling T&NK	Fisher	15
 Cycling T&NK	Merged	17
-Cycling T&NK	PR	6
+Cycling T&NK	PR	5
 Cycling T&NK	REM	11
 Cycling T&NK	SR	8
-Cycling T&NK	Stouffer	19
-Cycling T&NK	logit	19
+Cycling T&NK	Stouffer	18
+Cycling T&NK	logit	17
 Cycling T&NK	maxP	9
-Cycling T&NK	minP	3
-Cycling T&NK	rOP	7
-Cycling T&NK	wStouffer	18
+Cycling T&NK	minP	2
+Cycling T&NK	rOP	6
+Cycling T&NK	wStouffer	15
 MAIT and gamma-delta T	AWFisher	22
 MAIT and gamma-delta T	FEM	22
 MAIT and gamma-delta T	Fisher	22
 MAIT and gamma-delta T	Merged	17
 MAIT and gamma-delta T	PR	5
-MAIT and gamma-delta T	REM	16
-MAIT and gamma-delta T	SR	6
+MAIT and gamma-delta T	REM	17
+MAIT and gamma-delta T	SR	4
 MAIT and gamma-delta T	Stouffer	20
-MAIT and gamma-delta T	logit	20
+MAIT and gamma-delta T	logit	22
 MAIT and gamma-delta T	maxP	11
 MAIT and gamma-delta T	minP	19
 MAIT and gamma-delta T	rOP	13
-MAIT and gamma-delta T	wStouffer	25
-Memory B	AWFisher	41
-Memory B	FEM	44
+MAIT and gamma-delta T	wStouffer	24
+Memory B	AWFisher	43
+Memory B	FEM	45
 Memory B	Fisher	42
 Memory B	Merged	33
 Memory B	PR	18
-Memory B	REM	34
+Memory B	REM	35
 Memory B	SR	19
-Memory B	Stouffer	43
-Memory B	logit	44
-Memory B	maxP	34
-Memory B	minP	37
-Memory B	rOP	35
-Memory B	wStouffer	46
+Memory B	Stouffer	42
+Memory B	logit	42
+Memory B	maxP	33
+Memory B	minP	38
+Memory B	rOP	37
+Memory B	wStouffer	45
 Memory CD4 T	AWFisher	51
-Memory CD4 T	FEM	53
+Memory CD4 T	FEM	54
 Memory CD4 T	Fisher	53
 Memory CD4 T	Merged	55
-Memory CD4 T	PR	25
-Memory CD4 T	REM	43
+Memory CD4 T	PR	24
+Memory CD4 T	REM	41
 Memory CD4 T	SR	31
-Memory CD4 T	Stouffer	51
+Memory CD4 T	Stouffer	52
 Memory CD4 T	logit	52
 Memory CD4 T	maxP	36
-Memory CD4 T	minP	50
-Memory CD4 T	rOP	49
-Memory CD4 T	wStouffer	53
+Memory CD4 T	minP	51
+Memory CD4 T	rOP	50
+Memory CD4 T	wStouffer	54
 NK	AWFisher	59
-NK	FEM	58
-NK	Fisher	59
+NK	FEM	60
+NK	Fisher	60
 NK	Merged	52
-NK	PR	30
+NK	PR	27
 NK	REM	56
 NK	SR	32
 NK	Stouffer	59
-NK	logit	58
+NK	logit	60
 NK	maxP	48
-NK	minP	57
-NK	rOP	55
-NK	wStouffer	59
-Naive B	AWFisher	43
-Naive B	FEM	44
-Naive B	Fisher	45
+NK	minP	58
+NK	rOP	57
+NK	wStouffer	60
+Naive B	AWFisher	47
+Naive B	FEM	47
+Naive B	Fisher	48
 Naive B	Merged	46
 Naive B	PR	22
-Naive B	REM	39
+Naive B	REM	43
 Naive B	SR	21
-Naive B	Stouffer	46
-Naive B	logit	47
-Naive B	maxP	33
-Naive B	minP	40
-Naive B	rOP	42
-Naive B	wStouffer	46
-Naive CD4 T	AWFisher	52
-Naive CD4 T	FEM	54
+Naive B	Stouffer	48
+Naive B	logit	49
+Naive B	maxP	34
+Naive B	minP	44
+Naive B	rOP	44
+Naive B	wStouffer	48
+Naive CD4 T	AWFisher	54
+Naive CD4 T	FEM	55
 Naive CD4 T	Fisher	56
 Naive CD4 T	Merged	55
 Naive CD4 T	PR	26
-Naive CD4 T	REM	45
-Naive CD4 T	SR	34
-Naive CD4 T	Stouffer	55
+Naive CD4 T	REM	47
+Naive CD4 T	SR	32
+Naive CD4 T	Stouffer	54
 Naive CD4 T	logit	55
 Naive CD4 T	maxP	43
-Naive CD4 T	minP	50
-Naive CD4 T	rOP	49
+Naive CD4 T	minP	51
+Naive CD4 T	rOP	52
 Naive CD4 T	wStouffer	55
-Naive CD8 T	AWFisher	54
-Naive CD8 T	FEM	53
-Naive CD8 T	Fisher	53
+Naive CD8 T	AWFisher	53
+Naive CD8 T	FEM	55
+Naive CD8 T	Fisher	55
 Naive CD8 T	Merged	53
 Naive CD8 T	PR	26
 Naive CD8 T	REM	45
-Naive CD8 T	SR	32
-Naive CD8 T	Stouffer	52
-Naive CD8 T	logit	54
-Naive CD8 T	maxP	38
+Naive CD8 T	SR	27
+Naive CD8 T	Stouffer	54
+Naive CD8 T	logit	55
+Naive CD8 T	maxP	41
 Naive CD8 T	minP	49
-Naive CD8 T	rOP	48
-Naive CD8 T	wStouffer	53
+Naive CD8 T	rOP	51
+Naive CD8 T	wStouffer	55
 Non-classical monocytes	AWFisher	73
-Non-classical monocytes	FEM	74
-Non-classical monocytes	Fisher	74
+Non-classical monocytes	FEM	73
+Non-classical monocytes	Fisher	75
 Non-classical monocytes	Merged	66
-Non-classical monocytes	PR	29
-Non-classical monocytes	REM	62
-Non-classical monocytes	SR	41
-Non-classical monocytes	Stouffer	71
-Non-classical monocytes	logit	74
+Non-classical monocytes	PR	30
+Non-classical monocytes	REM	60
+Non-classical monocytes	SR	40
+Non-classical monocytes	Stouffer	75
+Non-classical monocytes	logit	75
 Non-classical monocytes	maxP	54
 Non-classical monocytes	minP	67
-Non-classical monocytes	rOP	63
-Non-classical monocytes	wStouffer	74
-Regulatory T	AWFisher	26
-Regulatory T	FEM	24
-Regulatory T	Fisher	28
+Non-classical monocytes	rOP	65
+Non-classical monocytes	wStouffer	75
+Regulatory T	AWFisher	27
+Regulatory T	FEM	28
+Regulatory T	Fisher	27
 Regulatory T	Merged	17
 Regulatory T	PR	4
 Regulatory T	REM	14
-Regulatory T	SR	7
-Regulatory T	Stouffer	28
-Regulatory T	logit	28
+Regulatory T	SR	6
+Regulatory T	Stouffer	29
+Regulatory T	logit	27
 Regulatory T	maxP	22
-Regulatory T	minP	18
+Regulatory T	minP	17
 Regulatory T	rOP	20
-Regulatory T	wStouffer	30
-cDC2	AWFisher	44
-cDC2	FEM	45
+Regulatory T	wStouffer	28
+cDC2	AWFisher	41
+cDC2	FEM	46
 cDC2	Fisher	46
 cDC2	Merged	40
-cDC2	PR	11
-cDC2	REM	43
-cDC2	SR	23
-cDC2	Stouffer	46
-cDC2	logit	46
-cDC2	maxP	26
+cDC2	PR	12
+cDC2	REM	42
+cDC2	SR	22
+cDC2	Stouffer	45
+cDC2	logit	45
+cDC2	maxP	24
 cDC2	minP	35
-cDC2	rOP	35
-cDC2	wStouffer	48
+cDC2	rOP	33
+cDC2	wStouffer	49
 pDC	AWFisher	20
-pDC	FEM	20
-pDC	Fisher	21
+pDC	FEM	22
+pDC	Fisher	22
 pDC	Merged	16
-pDC	PR	3
-pDC	REM	17
+pDC	PR	5
+pDC	REM	19
 pDC	SR	9
-pDC	Stouffer	20
-pDC	logit	21
-pDC	maxP	14
-pDC	minP	15
-pDC	rOP	18
-pDC	wStouffer	21
+pDC	Stouffer	21
+pDC	logit	22
+pDC	maxP	15
+pDC	minP	18
+pDC	rOP	19
+pDC	wStouffer	22

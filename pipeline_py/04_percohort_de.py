@@ -13,7 +13,8 @@
 #   - the merged analysis added: every donor of a cell type in one fit, ~ sex + condition, with its own filters as each
 #     cohort's, filter_samples, filter_by_expr with the condition and filter_by_prop.
 # Each cohort is fitted alone, SLE against its own controls, with the design ~ batch + sex + condition minus the terms
-# that have one level in the cohort and cell type (batch remains only in Perez: its processing cohorts Perez_1-4).
+# that have one level in the cohort and cell type (batch remains in the two cohorts with a known batch of each sample,
+# config.batch_of: Perez and the paediatric cohort of GSE135779).
 # Usage: python 04_percohort_de.py   (ATLAS_RUN=<folder of 02_integration.py>, default 02_integration; DE_DIR, default
 #        04_percohort_de; after step 03)
 #        SAVE_PSEUDOBULK=<folder>: also writes each cohort's pseudobulk profiles, as they enter the fits (before
@@ -73,7 +74,7 @@ if not FROM:  # CHANGED (sc-meta-analysis): from step 02's object, or from saved
     adata.obs["cell_type"] = labels["manual_celltype_annotation"].reindex(adata.obs_names)  # CHANGED: as above
     adata = adata[adata.obs["cell_type"].notna() & ~excluded_labels(adata.obs)].copy()  # CHANGED: as above
     adata.obs["sex"] = adata.obs["inferred_sex"].astype(str)  # CHANGED: inferred sex as the design covariate
-    adata.obs["batch"] = batch_of(adata.obs).values  # CHANGED: Perez's processing cohort, else the dataset
+    adata.obs["batch"] = batch_of(adata.obs).values  # CHANGED: the known batch of the sample, else the dataset
     log(f"{adata.n_obs} labelled cells, {adata.obs['cell_type'].nunique()} cell types")  # CHANGED: log
 
 fits, profiles, kept = [], [], {}  # CHANGED (sc-meta-analysis): fit records; cohort pseudobulks for the merged fit, and the cell types each cohort fitted

@@ -246,7 +246,7 @@ def cohort_fits(adata_pb, dataset, case, fig, fits, profiles, kept):  # CHANGED 
         if adata_ct is None:
             kept.pop((dataset, cell_type), None)  # not fitted, as a cell type with too few donors
             continue
-        terms = terms_of(adata_ct.obs, ["batch", "sex"])  # CHANGED: the design of cell 53; batch remains only in Perez
+        terms = terms_of(adata_ct.obs, ["batch", "sex"])  # CHANGED: the design of cell 53; batch remains where a cohort has several (config.batch_of)
         res_df, design = fit(adata_ct, terms, ct_fig, case)  # CHANGED: cells 53-64
 
         # --- cell 59 ---
