@@ -1,0 +1,48 @@
+tag	settings	axis	level
+cs25		base	
+u2	K_COHORTS=2	number of cohorts	2
+u3	K_COHORTS=3	number of cohorts	3
+u10	K_COHORTS=10	number of cohorts	10
+u20	K_COHORTS=20	number of cohorts	20
+be000	BATCH_SD=0	batch effect	0
+be025	BATCH_SD=0.25	batch effect	0.25
+be075	BATCH_SD=0.75	batch effect	0.75
+e050	TARGET_LFC=0.5	median effect size	0.5
+e200	TARGET_LFC=2	median effect size	2
+e300	TARGET_LFC=3	median effect size	3
+w2	DONORS_PER_COHORT=34/42/48/58/68 CASE_PROPORTION_ORDERS=inputs/case_proportion_orders.tsv	cohort-size imbalance	2:1
+w4	DONORS_PER_COHORT=22/32/44/64/88 CASE_PROPORTION_ORDERS=inputs/case_proportion_orders.tsv	cohort-size imbalance	4:1
+w8	DONORS_PER_COHORT=14/22/38/64/112 CASE_PROPORTION_ORDERS=inputs/case_proportion_orders.tsv	cohort-size imbalance	8:1
+w16	DONORS_PER_COHORT=8/16/32/66/128 CASE_PROPORTION_ORDERS=inputs/case_proportion_orders.tsv	cohort-size imbalance	16:1
+w32	DONORS_PER_COHORT=4/12/32/74/128 CASE_PROPORTION_ORDERS=inputs/case_proportion_orders.tsv	cohort-size imbalance	32:1
+n4	DONORS_PER_COHORT=4	donors per cohort	4
+n10	DONORS_PER_COHORT=10	donors per cohort	10
+n20	DONORS_PER_COHORT=20	donors per cohort	20
+n100	DONORS_PER_COHORT=100	donors per cohort	100
+n200	DONORS_PER_COHORT=200	donors per cohort	200
+n400	DONORS_PER_COHORT=400	donors per cohort	400
+tc1000	TOTAL_CELLS=1000	cells per donor	1000
+tc2000	TOTAL_CELLS=2000	cells per donor	2000
+tc8000	TOTAL_CELLS=8000	cells per donor	8000
+tc16000	TOTAL_CELLS=16000	cells per donor	16000
+z1000	DEPTH=1000	sequencing depth	1000
+z2000	DEPTH=2000	sequencing depth	2000
+z8000	DEPTH=8000	sequencing depth	8000
+t000	TAU=0	between-cohort heterogeneity	0
+t050	TAU=0.5	between-cohort heterogeneity	0.5
+t075	TAU=0.75	between-cohort heterogeneity	0.75
+t100	TAU=1	between-cohort heterogeneity	1
+cs00	DE_FRAC=0.05 COHORT_SPECIFIC_PROPORTION=0	proportion of cohort-specific genes	0
+cs50	DE_FRAC=0.1 COHORT_SPECIFIC_PROPORTION=0.5	proportion of cohort-specific genes	0.5
+cs75	DE_FRAC=0.2 COHORT_SPECIFIC_PROPORTION=0.75	proportion of cohort-specific genes	0.75
+de01	DE_FRAC=0.013333	proportion of DE genes	0.01
+de02	DE_FRAC=0.026667	proportion of DE genes	0.02
+de10	DE_FRAC=0.13333	proportion of DE genes	0.10
+de20	DE_FRAC=0.26667	proportion of DE genes	0.20
+cp70	CASES_PER_COHORT=15/20/25/30/35	case-control imbalance	0.7
+cp80	CASES_PER_COHORT=10/15/25/35/40	case-control imbalance	0.8
+cp50	CASES_PER_COHORT=25/25/25/25/25	case-control imbalance	0.5
+bd025	SIMILARITY_SCALE=4.8458	between-donor SD	0.25
+bd045	SIMILARITY_SCALE=0.706	between-donor SD	0.45
+bd060	SIMILARITY_SCALE=0.45257	between-donor SD	0.60
+bd075	SIMILARITY_SCALE=0.36876	between-donor SD	0.75

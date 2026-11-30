@@ -1,0 +1,5 @@
+GRCh38-2020-A_features.tsv.gz: the 36,601 features (Ensembl ID, symbol, type) of the 10x Genomics Cell Ranger reference
+GRCh38-2020-A, in Cell Ranger's order. Copied 2026-10-29 from GEO GSE316482 (GSM9453841_HC01_scRNAseq_all_cells_features.tsv.gz,
+a Cell Ranger output; all 21 samples' features files are identical). Uncompressed md5 283dc7ac5095a6dfbf8267dc1359757d.
+Used by 03_annotation.py (map_model_genes) to map the gene symbols of the CellTypist models to Ensembl IDs, and through
+them to the genes of GRCh38-2024-A.

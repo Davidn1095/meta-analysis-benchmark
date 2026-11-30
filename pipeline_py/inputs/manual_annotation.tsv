@@ -1,0 +1,25 @@
+cluster	label	reason
+leiden_1:0	Naive CD8 T	CD8 with naive markers, no cytotoxic genes; CellTypist Tcm/Naive cytotoxic T cells 0.92
+leiden_1:1	CD8 effector memory T	default for the effector CD8 cluster; TEMRA split below (leiden_2:14); leiden_2:3 and 12 GZMK-high effector memory; leiden_2:13 not split; CellTypist Tem/Temra cytotoxic T cells 0.54
+leiden_1:2	Cycling T&NK	MKI67 0.27, TOP2A, PCLAF, STMN1 in T and NK cells; platelets split below (leiden_2:35); CellTypist Tem/Temra cytotoxic T cells 0.28
+leiden_1:3	MAIT and gamma-delta T	SLC4A10, ZBTB16, TRAV1-2, KLRB1 0.99, GZMK; CellTypist MAIT 0.91; CellTypist MAIT cells 0.91
+leiden_1:4	NK	GNLY, NKG7, KLRF1, PRF1 without CD3; CellTypist CD16+ NK cells 0.95
+leiden_1:5	Naive CD4 T	CCR7, LEF1, TCF7, SELL, no CD8A; leiden_2:10 (SOX4, ITM2A) is 40% paediatric; CellTypist Tcm/Naive helper T cells 0.99
+leiden_1:6	Memory CD4 T	IL7R, S100A4, KLRB1, CCR7 low; Treg split below (leiden_2:19); not split further, regulatory T is leiden_2:19 only; CellTypist Tcm/Naive helper T cells 0.81
+leiden_1:7	Naive CD4 T	CCR7, LEF1, TCF7, SELL; CellTypist Tcm/Naive helper T cells 1.00
+leiden_1:8	unassigned	out of steps 04-05: leiden_2:18 CD8 T with ZNF683 0.48, TRDC 0.26, TCF7, CD27, CCR7 0.06, GZMK 0.21; HSPC split below; CellTypist Tcm/Naive cytotoxic T cells 0.63
+leiden_1:9	Naive CD4 T	naive CD4 markers with interferon genes (MX1 0.56, IFI44L 0.80); 92% SLE; CellTypist Tcm/Naive helper T cells 0.98
+leiden_1:10	Classical monocytes	CD14, S100A8/12, VCAN, FCN1; CellTypist Classical monocytes 1.00
+leiden_1:11	Classical monocytes	CD14, VCAN, LGALS2, MS4A6A; CellTypist Classical monocytes 0.98
+leiden_1:12	Classical monocytes	CD14 0.78, S100A8, FCN1, interferon genes; 96% SLE; CellTypist Classical monocytes 0.99
+leiden_1:13	Non-classical monocytes	FCGR3A 0.84, MS4A7, CFD, CD14 low; CellTypist Non-classical monocytes 0.85
+leiden_1:14	cDC2	CD1C 0.52, FCER1A 0.75, CLEC10A 0.63, HLA class II; CellTypist DC2 0.68, classical monocytes 0.29; CellTypist DC2 0.68
+leiden_1:15	Memory B	MS4A1, TNFRSF13B, IGHD lower; leiden_2:34 age-associated B (FCRL5) kept as memory B, as the atlas; CellTypist Memory B cells 0.86
+leiden_1:16	Naive B	TCL1A 0.65, IGHD 0.73, IGHM 0.95; CellTypist Naive B cells 0.97
+leiden_1:17	pDC	LILRA4 0.90, IL3RA, JCHAIN, TCF4, IRF8; CellTypist pDC 1.00
+leiden_1:18	Plasmablasts	MZB1 0.99, JCHAIN 0.99, TNFRSF17, MKI67 0.16 (leiden_2:36); 69% paediatric, 88% SLE; ambient leiden_2:30 split below; 17th label; CellTypist Plasma cells 0.74
+leiden_2:14	CD8 effector T (TEMRA)	GZMH 0.87, GZMB 0.60, GZMK 0.08, CD8 T; CellTypist Tem/Temra 0.86; CellTypist Tem/Temra cytotoxic T cells 0.86
+leiden_2:19	Regulatory T	RTKN2 0.39, FOXP3 0.16, IL2RA 0.22, CTLA4, TIGIT; CellTypist Treg 0.39; CellTypist Tcm/Naive helper T cells 0.61
+leiden_2:35	platelets	PPBP 0.96, PF4 0.91, GNG11, NRGN, TUBB1; no Perez cells; CellTypist Classical monocytes 0.68
+leiden_2:37	HSPC	CD34 0.38, PRSS57, SPINK2, CYTL1; CellTypist HSC/MPP 1.00; CellTypist HSC/MPP 1.00
+leiden_2:30	low quality	decontX median 0.81, 2 DE genes, CellTypist confidence 0.53, mixed lineage; CellTypist Tcm/Naive helper T cells 0.53

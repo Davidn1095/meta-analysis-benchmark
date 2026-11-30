@@ -1,0 +1,36 @@
+# Orders of case proportions of the cohort-size imbalance configurations (w2 to w32): replicate r takes the order in
+# row r, the case proportions of cohorts C1 to C5, C1 the smallest. The 30 orders are every distinct order of the base
+# proportions 0.4, 0.4, 0.5, 0.6 and 0.6, listed sorted, and replicate r takes order number
+# numpy.random.default_rng(2026).permutation(30)[r - 1] of that list, so each order is used exactly once per
+# configuration and replicate r has the same order at every level
+replicate	C1	C2	C3	C4	C5
+1	0.4	0.5	0.4	0.6	0.6
+2	0.5	0.6	0.4	0.6	0.4
+3	0.6	0.5	0.6	0.4	0.4
+4	0.6	0.4	0.5	0.4	0.6
+5	0.6	0.4	0.5	0.6	0.4
+6	0.6	0.4	0.6	0.5	0.4
+7	0.4	0.6	0.5	0.6	0.4
+8	0.5	0.4	0.4	0.6	0.6
+9	0.5	0.6	0.6	0.4	0.4
+10	0.6	0.4	0.4	0.5	0.6
+11	0.6	0.5	0.4	0.4	0.6
+12	0.6	0.6	0.4	0.5	0.4
+13	0.6	0.5	0.4	0.6	0.4
+14	0.4	0.6	0.4	0.5	0.6
+15	0.4	0.4	0.6	0.5	0.6
+16	0.4	0.6	0.6	0.5	0.4
+17	0.4	0.4	0.5	0.6	0.6
+18	0.5	0.4	0.6	0.4	0.6
+19	0.4	0.4	0.6	0.6	0.5
+20	0.5	0.6	0.4	0.4	0.6
+21	0.5	0.4	0.6	0.6	0.4
+22	0.6	0.4	0.6	0.4	0.5
+23	0.4	0.6	0.5	0.4	0.6
+24	0.6	0.6	0.4	0.4	0.5
+25	0.6	0.4	0.4	0.6	0.5
+26	0.4	0.5	0.6	0.6	0.4
+27	0.6	0.6	0.5	0.4	0.4
+28	0.4	0.6	0.4	0.6	0.5
+29	0.4	0.5	0.6	0.4	0.6
+30	0.4	0.6	0.6	0.4	0.5

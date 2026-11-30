@@ -1,0 +1,10 @@
+# The four lupus cohorts. Copied in form from the autoimmune atlas's pipeline_py/datasets.tsv,
+# github.com/Davidn1095/sle-sjd-atlas. route: entry route
+# (cellranger = public FASTQ recounted with Cell Ranger 10.0.0, exon-only; deposited = deposited cell-called matrix).
+# doublets: doublet design (pooled_cleared = pooled libraries whose cross-donor doublets the authors removed;
+# single = one donor per library or per deposited sample). label: short name used in figures.
+dataset	disease	route	doublets	label
+Perez	SLE	cellranger	pooled_cleared	Perez
+GSE135779_adult	SLE	deposited	single	GSE135779 adult
+GSE135779_paediatric	SLE	deposited	single	GSE135779 paediatric
+GSE298578	SLE	cellranger	single	GSE298578

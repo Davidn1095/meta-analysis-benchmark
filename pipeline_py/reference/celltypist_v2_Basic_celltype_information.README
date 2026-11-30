@@ -1,0 +1,6 @@
+Curated markers of the CellTypist Pan Immune Atlas v2 cell types.
+Source: https://github.com/Teichlab/celltypist_wiki, atlases/Pan_Immune_CellTypist/v2/tables/Basic_celltype_information.xlsx
+Commit: f93881c3f968c9d107774d4e54d4b45a3440b275 (2022-07-17), downloaded 2026-10-24
+sha256: 8f89dcb8baf917595ca2eb16937b8c5afe1e4cd86651a61508fb0445f52964f7
+Sheet "Main": 98 low-hierarchy cell types, columns High-hierarchy cell types, Low-hierarchy cell types,
+Description, Cell Ontology ID, Curated markers (three per type).
