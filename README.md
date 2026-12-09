@@ -1,6 +1,6 @@
 # scrnaseq-meta-analysis-benchmark
 
-Code for the analyses in "Benchmarking meta-analysis methods for combining single-cell RNA-seq cohorts" (Núñez-Nepomuceno et al., submitted).
+Code for the analyses in "Benchmarking meta-analysis methods for combining single-cell RNA-seq datasets" (Núñez-Nepomuceno et al., submitted).
 
 Twelve meta-analysis methods and a merged analysis of all donors are compared on simulated cohorts, in which the differentially expressed genes are known, and on four cohorts of peripheral blood mononuclear cells from systemic lupus erythematosus. The cohorts are simulated with splatPop, with parameters estimated from the lupus cohorts.
 
@@ -25,7 +25,7 @@ The scripts in `pipeline_py/` are numbered in the order they run: processing of 
 
 ## Citation
 
-Núñez-Nepomuceno D, Jurado-Bascón PP, Carmona-Sáez P. Benchmarking meta-analysis methods for combining single-cell RNA-seq cohorts. Submitted.
+Núñez-Nepomuceno D, Jurado-Bascón PP, Carmona-Sáez P. Benchmarking meta-analysis methods for combining single-cell RNA-seq datasets. Submitted.
 
 ## Licence
 
