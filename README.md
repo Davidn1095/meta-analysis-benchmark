@@ -1,4 +1,4 @@
-# scrnaseq-meta-analysis-benchmark
+# meta-analysis-benchmark
 
 Code for the analyses in "Benchmarking meta-analysis methods for combining single-cell RNA-seq datasets" (Núñez-Nepomuceno et al., submitted).
 

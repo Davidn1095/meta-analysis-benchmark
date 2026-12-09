@@ -1,9 +1,9 @@
 # Slurm requests of the simulation sweep, read by slurm/submit_simulation.sh: per configuration tag of
 # inputs/configurations.tsv and stage, the CPUs, memory and time of each replicate's job; the row "*" is the merge
 # request of a tag without its own. Every request fits QOS short (2 h).
-# Each row is sized from the measured runs of the same tag and stage on the same CPUs (the 30 replicates of the
-# previous sweep, whose code differed from this one only in names and comments, and, for the base cs25, a replicate
-# of this code that reached its time limit at 60.6 min): time = the slowest replicate x 1.4 + 6 min; memory = the
+# Each row is sized from the measured runs of the same tag and stage on the same CPUs (the 30 replicates of a
+# previous sweep with the same computations and, for the base cs25, a replicate that reached its time limit at
+# 60.6 min): time = the slowest replicate x 1.4 + 6 min; memory = the
 # larger of the job's peak over all its processes and the largest process's peak, x 1.4. The slowest replicates ran
 # on AMD EPYC 7H12 nodes, the slowest node type of the cluster used, except n400's score stage.
 # u20 and n200 run in three stages (pseudobulk, fits, score) chained per replicate, as they were measured; n400's

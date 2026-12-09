@@ -29,14 +29,18 @@
 #        (ATLAS_RUN=<folder of 02_integration.py>, default 02_integration; SIM_DIR=<step 07's folder>, default
 #        simulation; METHODS_DIR=<step 05's folder>, default 05_meta_methods; STEP08_DIR=<output folder>, default
 #        08_tables_figures, for example 08_tables_figures_pilot for a pilot, which --install refuses;
-#        --install also copies the figures into manuscript/figures/ and the tables into results/tables/, where the
-#        manuscript reads them)
-# Input: $PIPELINE_OUT/py/joint/<ATLAS_RUN>/07_simulation/<SIM_DIR>/{mcc,sim_results}_kcohort_<tag>.tsv,
-#        <METHODS_DIR>/methods.tsv.gz, pipeline_py/reference/h.all.v2025.1.Hs.symbols.gmt, inputs/configurations.tsv
+#        --install also copies the figures into manuscript/figures/, the tables into results/tables/ and
+#        manuscript_numbers.tex into manuscript/ of REPO_ROOT, where the manuscript reads them)
+# Input, under $PIPELINE_OUT/py/joint/<ATLAS_RUN>/:
+#   07_simulation/<SIM_DIR>/{mcc,sim_results}_kcohort_<tag>.tsv, <METHODS_DIR>/methods.tsv.gz,
+#   joint.h5ad (step 02), 03_annotation/cells_manual_annotation.tsv.gz,
+#   06_simulation_parameters/{splatpop_similarity,real_data_properties_lupus,celltype_structure_lupus}.tsv;
+#   and pipeline_py/reference/h.all.v2025.1.Hs.symbols.gmt, inputs/configurations.tsv,
+#   inputs/GSE135779_paediatric_samples.tsv
 # Output: $PIPELINE_OUT/py/joint/<ATLAS_RUN>/<STEP08_DIR>/
 #   figures/fig2_simulation.pdf, fig3_blood_k5.pdf, fig4_concordance.pdf, figS_hsb_simulation.pdf (S1),
 #   figS_base_sensitivity.pdf (S2)
-#   tables/table3_axiseffect.tex, Supplementary_Table_S1.xlsx, Supplementary_Table_S2.xlsx (HS_B)
+#   tables/table3_axiseffect.tex, Supplementary_Table_S1.xlsx, Supplementary_Table_S2.xlsx (HS_B), topsets_hsb.tsv
 #   manuscript_numbers.tex, manuscript_numbers.tsv   every number the manuscript quotes, as LaTeX macros and as a table
 #   topsets.tsv, application_ifn_counts.tsv, application_agreement.tsv   the numbers behind the tables and figures
 import contextlib
@@ -78,8 +82,7 @@ BASE_SIZE = 7              # pt
 LABEL_SIZE = 8             # panel letters, bold lower case
 MIN_SIZE = 6               # pt, the minimum size of any text (secondary text, BASE_SIZE - 1)
 # Figures 2 to 4 are drawn at the size they have in the manuscript's PDF and included there at 100%, in TeX points
-# (1/72.27 inch): the text width of the OUP template and each figure's height on its page, the size the
-# PDF gave them when they were drawn 7.087 inches wide and scaled to the text width, so that no float moves.
+# (1/72.27 inch): the text width of the OUP template and each figure's height on its page.
 MAIN_TEXTWIDTH_PT = 526.376
 FIG2_PT = (MAIN_TEXTWIDTH_PT, 579.385)
 FIG3_PT = (MAIN_TEXTWIDTH_PT, 267.408)
@@ -91,7 +94,7 @@ DIVERGING_LOW = "#B2182B"
 METHOD_COLORS = {
     "REM": "#337f2c", "FEM": "#5294f6", "AWFisher": "#9e21f8", "maxP": "#087aaf", "minP": "#bb533c",
     "logit": "#89195f", "wStouffer": "#30a39a", "Stouffer": "#a256a1", "Fisher": "#fc587f",
-    "PR": "#a58e27", "SR": "#793e0d", "rOP": "#4338ae"}   # PR and SR keep the colours of the rank product and sum
+    "PR": "#a58e27", "SR": "#793e0d", "rOP": "#4338ae"}   # PR and SR: rank product and rank sum
 MERGED = "Merged"          # shown name of the merged analysis; "merged" in the pipeline's files
 METHOD_COLORS[MERGED] = "black"
 plt.rcParams.update({
@@ -942,8 +945,7 @@ def cohort_numbers(cell_types):
     """Table 1 and the real-data counts the Methods quote, from step 02's joint object and step 03's labels: per cohort
     the cells assigned one of the cell types the methods combined (cell_types, step 05's) and the donors with at least
     one such cell, cases and controls; their totals; the number of those cell types and of all annotated cell
-    types; and the genes of the joint
-    object, those measured in every cohort (step 02)."""
+    types; and the genes of the joint object, those measured in every cohort (step 02)."""
     import anndata as ad
     import h5py
     with h5py.File(RUN / "joint.h5ad", "r") as f:
@@ -993,7 +995,7 @@ def solve_numbers():
 
 
 def half_up(x, digits):
-    """x rounded half up to the given decimals, as the manuscript's typed values were (9326.5 -> 9327, not 9326)."""
+    """x rounded half up to the given decimals (9326.5 -> 9327, where Python's round gives 9326)."""
     from decimal import Decimal, ROUND_HALF_UP
     return str(Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP))
 
@@ -1653,8 +1655,8 @@ def write_topsets(res, ndir, name="topsets.tsv"):
 
 def install(fdir, tdir):
     """Copy the figures and tables where the manuscript reads them: manuscript/figures/ and results/tables/.
-    REPO comes from config, which reads REPO_ROOT: in a
-    job this file lives in the read-only snapshot, whose parent is the snapshots folder and not the checkout. Both
+    REPO comes from config, which reads REPO_ROOT: in a job this file lives in the read-only snapshot, whose parent
+    is the snapshots folder and not the checkout. Both
     folders, and manuscript/ itself, are created when missing, as in the Zenodo archive, which has neither."""
     mf = REPO / "manuscript" / "figures"
     rt = REPO / "results" / "tables"

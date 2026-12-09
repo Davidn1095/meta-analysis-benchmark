@@ -1,8 +1,8 @@
 # Node-local temporary space for SLURM jobs. Sourced by pipeline_py/run.sh and pipeline_py/cellranger/cr_library.sh,
 # each from the read-only snapshot taken at submission (run.sh --sbatch, cellranger/submit_cr.sh).
-#   - start of job: deletes my own leftover per-job folders on this node from earlier jobs
-#     (owner = me, name ${USER}_cr_<jobid> or ${USER}_job_<jobid>, job no longer in the queue); a job killed
-#     after Slurm's 30 s KillWait leaves its folder, which is removed the next time a job of mine lands here
+#   - start of job: deletes the user's own leftover per-job folders on this node from earlier jobs
+#     (owned by the user, name ${USER}_cr_<jobid> or ${USER}_job_<jobid>, job no longer in the queue); a job killed
+#     after Slurm's 30 s KillWait leaves its folder, which is removed the next time a job of the user lands here
 #   - JOBTMP = this job's folder; TMPDIR points to it, so R and Python temporary files land inside it
 #   - ls_run <cmd...>: runs a long command in its own process group and waits for it; bash defers a trapped
 #     signal until the foreground command ends, but 'wait' is interrupted at once
@@ -19,7 +19,7 @@ _ls_pid=""
 ls_sweep() {
   [ -n "${SLURM_JOB_ID:-}" ] && [ -d $LS_TMP ] || return 0
   local queued d id n=0 mine
-  # a failed squeue deletes nothing: an unknown queue could hide a running job of mine on this node
+  # a failed squeue deletes nothing: an unknown queue could hide a running job of the user on this node
   # %A: each array task by its own job ID, which names its folder (%i shows <array>_<index>)
   queued=$($LS_SQUEUE -h -u "$LS_ME" -o %A 2>/dev/null) || { echo "localscratch sweep skipped: squeue failed"; return 0; }
   [ -n "$queued" ] || { echo "localscratch sweep skipped: squeue returned no jobs"; return 0; }
@@ -31,8 +31,8 @@ ls_sweep() {
     echo "localscratch sweep: removing $d ($(du -sh "$d" 2>/dev/null | cut -f1), $(stat -c %y "$d" | cut -c1-16))"
     rm -rf --one-file-system "$d" && n=$((n+1))
   done
-  # R session folders (Rtmp*) of mine left outside a per-job TMPDIR; removed only when no
-  # other job of mine is running on this node, since they carry no job ID
+  # the user's R session folders (Rtmp*) left outside a per-job TMPDIR; removed only when no
+  # other job of the user is running on this node, since they carry no job ID
   mine=$($LS_SQUEUE -h -u "$LS_ME" -t R -w "$(hostname -s)" -o %A 2>/dev/null | grep -vx "$SLURM_JOB_ID") || true
   if [ -z "$mine" ]; then
     for d in $LS_TMP/Rtmp*; do

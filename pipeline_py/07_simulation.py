@@ -28,12 +28,16 @@
 # they enter the fits, to <folder>/<tag>_replicate<replicate>/: pb_<cohort>.h5ad (gzip; every cell type, with the
 # donor, cohort and condition of each profile), truth.tsv.gz (each gene's true class: de, cohort_specific, null) and
 # replicate.json (seed, configuration, cohorts, cell types). Generation is unchanged: the files are written after it.
-# SIM_OUT=<folder>: where the shard and timing files go, in place of $PIPELINE_OUT/py/joint/<ATLAS_RUN>/07_simulation/<SIM_DIR>.
-# Usage: STAGE=<stage> SLURM_ARRAY_TASK_ID=<replicate> python 07_simulation.py   (ATLAS_RUN=<folder of
-#        02_integration.py>, default 02_integration; after step 06); slurm/submit_simulation.sh submits a sweep
+# SIM_OUT=<folder>: where the shard and timing files go, in place of
+# $PIPELINE_OUT/py/joint/<ATLAS_RUN>/07_simulation/<SIM_DIR>. ATLAS_RUN is the folder of step 02's output, default
+# 02_integration.
+# Usage: STAGE=<stage> SLURM_ARRAY_TASK_ID=<replicate> python 07_simulation.py   (after step 06);
+#        slurm/submit_simulation.sh submits a sweep
 #        One replicate of a configuration, from the repository root, OUT_TAG being its tag after an underscore:
 #        env $(awk -F'\t' '$1 == "cs25" {print $2}' pipeline_py/inputs/configurations.tsv) OUT_TAG=_cs25 STAGE=all \
 #            SLURM_ARRAY_TASK_ID=1 bash pipeline_py/run.sh 07_simulation.py
+# Input: $PIPELINE_OUT/py/joint/<ATLAS_RUN>/06_simulation_parameters/ (generator.R's SIM_PARAMS_DIR); with STAGE=fits,
+#        score or merge, the files of the earlier stages; with STAGE=from_pseudobulk, PSEUDOBULK_DIR
 # Output: $PIPELINE_OUT/py/joint/<ATLAS_RUN>/07_simulation/<SIM_DIR>/sim_results_kcohort<OUT_TAG>_sh<replicate>.tsv,
 #         timing<OUT_TAG>_sh<replicate>[_<stage>[_c<cohort>]].tsv (seconds per stage, peak memory of the job's
 #         processes); with STAGE=merge, sim_results_kcohort<OUT_TAG>.tsv and mcc_kcohort<OUT_TAG>.tsv. The shards and
@@ -203,7 +207,8 @@ def merge(out, tag, n_replicates):
     if nrep != n_replicates:  # a missing or half-written shard must not pass as a complete run
         raise SystemExit(f"merge: got {nrep} distinct replicates from {len(fr)} shards, expected N_REPLICATES={n_replicates}")
     res.to_csv(out / f"sim_results_kcohort{tag}.tsv", sep="\t", index=False)
-    # the summary is over the main universe, the genes tested by at least one method (score_type); the shards keep all three
+    # the summary is over the main universe, the genes tested by at least one method (score_type); the shards keep
+    # all three
     main = res[res.universe == "tested_by_any"]
     per = main.groupby(["method", "replicate"]).apply(mcc_de, include_groups=False).rename("mcc").reset_index()
     rows = []

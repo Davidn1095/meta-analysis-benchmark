@@ -1,6 +1,6 @@
-# The twelve meta-analysis methods and the merged analysis on the real cohorts.
-# The book has no meta-analysis: each method is its authors' published R implementation, called through rpy2 from
-# meta_core.py; SR and PR are MetaDE's, on the genes tested in every cohort.
+# Step 05: the twelve meta-analysis methods and the merged analysis on the lupus cohorts.
+# Each method is its authors' published R implementation, called through rpy2 from meta_core.py; SR and PR are
+# MetaDE's, on the genes tested in every cohort.
 # Per cell type fitted in at least two cohorts, from step 04's per-cohort limma-voom results:
 #   - a gene is tested in a cohort when limma returned a p-value for it; it is scored when tested in at least two
 #     cohorts, and enters every method from every cohort that tested it, except SR and PR, which take only
@@ -12,8 +12,9 @@
 #     unadjusted P.Value with the sign of its logFC; scored on the same genes as every method, a scored gene it did not
 #     test counting as not declared DE.
 # A gene is significant at BH-adjusted p < 0.05, adjusted within each method and cell type over the scored genes.
-# Usage: python 05_meta_methods.py   (ATLAS_RUN=<folder of 02_integration.py>, default 02_integration; DE_DIR and
-#        METHODS_DIR, default 04_percohort_de and 05_meta_methods; after step 04)
+# Usage: python 05_meta_methods.py   (after step 04)
+#   PIPELINE_OUT: the output root; ATLAS_RUN: the folder of step 02's output, default 02_integration; DE_DIR and
+#   METHODS_DIR: the folders of step 04's and this step's output, default 04_percohort_de and 05_meta_methods
 # Input: $PIPELINE_OUT/py/joint/<ATLAS_RUN>/<DE_DIR>/de_<cohort>.tsv.gz, de_merged.tsv.gz
 # Output: $PIPELINE_OUT/py/joint/<ATLAS_RUN>/<METHODS_DIR>/
 #   methods.tsv.gz   method, cell_type, variable, k (cohorts that tested the gene), cohorts, direction, stat (the

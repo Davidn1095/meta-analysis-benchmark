@@ -1,10 +1,11 @@
-"""Paths, dataset sheet and from_r() (the copy of every result taken from R) for the pipeline (pipeline_py/), which
-ports the sc-best-practices notebooks (theislab/single-cell-best-practices, book commit dd6eb86, 2026-10-19).
-Copied from the autoimmune atlas, github.com/Davidn1095/sle-sjd-atlas, its pipeline_py/config.py; changes are marked
-CHANGED (sc-meta-analysis). Per-library inputs are written by 00_deposited_input.py to $PIPELINE_OUT/input/<dataset>/
-(layout in its docstring).
-Paths of the installation come from environment variables (listed in run.sh's header), which run.sh takes from
-pipeline_py/site.env when that file is present; none has a default, and an unset one stops the step with its name."""
+"""Shared settings of the pipeline (pipeline_py/): paths, the dataset sheet (inputs/datasets.tsv), batch_of() (the batch
+of each cell for the DE design) and from_r() (a copy of every result taken from R).
+Paths come from environment variables (listed in run.sh's header), which run.sh takes from pipeline_py/site.env when
+that file is present; none has a default, and an unset one stops the step with its name:
+  PIPELINE_OUT  the folder every step writes to (per-library inputs in input/<dataset>/, results in py/)
+  REF_DIR       10x Genomics' refdata-gex-GRCh38-2024-A reference, read only by the steps that use it (00-03)
+  REPO_ROOT     optional, the root of the code (default: the parent of pipeline_py/)
+Per-library inputs are written by 00_deposited_input.py to $PIPELINE_OUT/input/<dataset>/ (layout in its docstring)."""
 import os
 import sys
 from pathlib import Path
@@ -28,7 +29,7 @@ PIPELINE_DIR = Path(__file__).resolve().parent
 if str(PIPELINE_DIR / "lib") not in sys.path:
     sys.path.insert(1, str(PIPELINE_DIR / "lib"))
 REPO = Path(os.environ.get("REPO_ROOT", PIPELINE_DIR.parent))
-# CHANGED (sc-meta-analysis): this project's output root, from PIPELINE_OUT
+# output root, from PIPELINE_OUT
 DEV_ROOT = env_path("PIPELINE_OUT", "the folder every step writes to")
 INPUT_ROOT = DEV_ROOT / "input"
 OUT_ROOT = DEV_ROOT / "py"
@@ -132,14 +133,12 @@ def batch_of(obs):
     return batch
 
 
-# CHANGED (sc-meta-analysis): every array or table that leaves R goes through from_r().
+# Every array or table that leaves R goes through from_r().
 # rpy2 hands back a window onto R's own memory, not a copy: numpy reports owndata False, and R is free to collect and
-# reuse that memory while Python still holds the window, which silently changes the values. Measured in the image
-# (rpy2 3.6.8, R 4.6.1): of 60 arrays taken from R the way the similarity solve did and held while R went on allocating,
-# 45 had different contents afterwards; copies taken at the same moment were all intact. It broke the similarity solve,
-# whose SD stopped being a function of the scale and came out as NaN or as 0.4175 where it should be 0.6553, and
-# it corrupted the index array of a sparse matrix built from R (largest index 2,019,889,152 in a 200-row
-# matrix).
+# reuse that memory while Python still holds the window, which silently changes the values. Measured in the container
+# image (rpy2 3.6.8, R 4.6.1): of 60 arrays taken from R as windows and held while R went on allocating, 45 had
+# different contents afterwards; copies taken at the same moment were all intact. Corrupted windows give wrong values
+# without an error, e.g. NaN statistics or out-of-range indices of a sparse matrix built from R.
 # Which forms are windows, measured, not assumed:
 #   window: np.asarray(FloatVector), np.asarray(FloatVector, dtype=float), np.asarray(IntVector, dtype=int32)
 #   copy:   np.array(...), np.asarray(...) where the dtype changes (integer to int64, double to float32, logical to

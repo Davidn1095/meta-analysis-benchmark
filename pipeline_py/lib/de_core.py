@@ -1,7 +1,6 @@
 # The per-cohort differential expression and the merged analysis of 04_percohort_de.py as functions, so that the real
 # cohorts (04_percohort_de.py) and the simulated ones (07_simulation.py) go through the same pseudobulk, filter and
-# limma-voom code. The book's cell numbers and the CHANGED comments are those of step 04. Plots are made only when a
-# figure folder is given: the simulation skips them.
+# limma-voom code. Plots are made only when a figure folder is given: the simulation skips them.
 import anndata as ad
 import decoupler as dc
 import matplotlib
@@ -13,33 +12,30 @@ import pandas as pd
 import scanpy as sc
 
 from config import log
-from config import from_r  # CHANGED (sc-meta-analysis): arrays copied out of R (config.from_r)
-import rpy2.robjects as ro  # CHANGED: limma-voom for cells 53-64
-from rpy2.robjects import numpy2ri, pandas2ri  # CHANGED: as above
-from rpy2.robjects.conversion import localconverter  # CHANGED: as above
+from config import from_r  # arrays copied out of R (config.from_r)
+import rpy2.robjects as ro  # limma-voom through R
+from rpy2.robjects import numpy2ri, pandas2ri
+from rpy2.robjects.conversion import localconverter
 
-ro.r("suppressMessages({library(edgeR); library(limma)})")  # CHANGED: as above (edgeR for TMM)
+ro.r("suppressMessages({library(edgeR); library(limma)})")  # edgeR for TMM, limma for voom
 
 
-def save(fig_dir, name, fig=None):  # CHANGED: plots are written to files instead of displayed
+def save(fig_dir, name, fig=None):  # writes the current or given figure to fig_dir
     fig_dir.mkdir(parents=True, exist_ok=True)
     (fig or plt.gcf()).savefig(fig_dir / name, dpi=150, bbox_inches="tight")
     plt.close("all")
 
 
-def safe(name):  # CHANGED: cell-type names as file names
+def safe(name):  # cell-type names as file names
     return "".join(c if c.isalnum() or c in "-." else "_" for c in str(name))
 
 
-def pseudobulk(sub):  # CHANGED (sc-meta-analysis): cells 26 and 28 as a function
-    # --- cell 26 ---
-    # CHANGED: one pseudobulk sample per donor (the notebook's sample is replicate x condition, since each of its
-    # replicates was measured in both conditions; here each donor has one condition)
+def pseudobulk(sub):  # summed counts per donor and cell type
+    # one pseudobulk sample per donor: each donor has one condition
     sub.obs["sample"] = pd.Categorical(sub.obs["donor_id"].astype(str))
 
-    # --- cell 28 ---
     adata_pb = dc.pp.pseudobulk(
-        sub, sample_col="sample",  # CHANGED: the cohort's donors
+        sub, sample_col="sample",  # the cohort's donors
         groups_col="cell_type",
         layer="counts",
         mode="sum"
@@ -47,8 +43,7 @@ def pseudobulk(sub):  # CHANGED (sc-meta-analysis): cells 26 and 28 as a functio
     return adata_pb
 
 
-def explore(adata_pb, fig):  # CHANGED (sc-meta-analysis): cells 38-43 as a function, run per cohort and on the merged samples
-    # --- cell 38 ---
+def explore(adata_pb, fig):  # exploratory PCA plots, run per cohort and on the merged samples
     adata_pb.layers['counts'] = adata_pb.X.copy()
 
     sc.pp.normalize_total(adata_pb, target_sum=1e6)
@@ -58,15 +53,13 @@ def explore(adata_pb, fig):  # CHANGED (sc-meta-analysis): cells 38-43 as a func
 
     dc.pp.swap_layer(adata=adata_pb, key="counts", inplace=True)
 
-    # --- cell 40 ---
     adata_pb.obs["psbulk_counts_log"] = np.log(adata_pb.obs["psbulk_counts"])
     adata_pb.obs["psbulk_cells_log"] = np.log(adata_pb.obs["psbulk_cells"])
 
-    # --- cell 41 ---
-    dc.tl.rankby_obsm(adata_pb, key="X_pca",  # CHANGED: obs columns with at least two levels only (exploratory, no
+    dc.tl.rankby_obsm(adata_pb, key="X_pca",  # obs columns with at least two levels only (exploratory, no
                       obs_keys=[c for c in adata_pb.obs.columns if adata_pb.obs[c].nunique() >= 2])  # effect on the DE): ANOVA needs two groups
-    sc.pl.pca_variance_ratio(adata_pb, show=False)  # CHANGED: saved below
-    save(fig, "pca_variance_ratio.png")  # CHANGED: saved to file
+    sc.pl.pca_variance_ratio(adata_pb, show=False)
+    save(fig, "pca_variance_ratio.png")
     f = dc.pl.obsm(
         adata=adata_pb,
         return_fig=True,
@@ -74,48 +67,44 @@ def explore(adata_pb, fig):  # CHANGED (sc-meta-analysis): cells 38-43 as a func
         titles=["PC scores", "Adjusted p-values"],
         figsize=(10, 5)
     )
-    save(fig, "pca_covariates.png", f)  # CHANGED: saved to file
+    save(fig, "pca_covariates.png", f)
 
-    # --- cell 43 ---
     adata_pb.obs = adata_pb.obs.sort_index(axis=1)
     covariates = [c for c in ["condition", "dataset", "batch", "sex", "cell_type", "psbulk_counts_log", "psbulk_cells_log"]
-                  if c in adata_pb.obs and adata_pb.obs[c].nunique() >= 2]  # CHANGED: the design covariates and pseudobulk size (the notebook colours by every obs column)
-    sc.pl.pca(adata_pb, color=covariates, ncols=2, size=300, show=False)  # CHANGED: as above; saved below
-    save(fig, "pca.png")  # CHANGED: saved to file
+                  if c in adata_pb.obs and adata_pb.obs[c].nunique() >= 2]  # the design covariates and pseudobulk size
+    sc.pl.pca(adata_pb, color=covariates, ncols=2, size=300, show=False)
+    save(fig, "pca.png")
 
 
-def gene_filter(adata_ct, ct_fig):  # CHANGED (sc-meta-analysis): cells 49 and 51 as a function
-    # --- cell 49 ---
-    if ct_fig is not None:  # CHANGED (sc-meta-analysis): no plots in the simulation
+def gene_filter(adata_ct, ct_fig):  # filter_by_expr with the condition, then filter_by_prop
+    if ct_fig is not None:  # no plots in the simulation
         dc.pl.filter_by_expr(
             adata=adata_ct,
-            group="condition",  # CHANGED: condition (label in the notebook)
+            group="condition",  # the groups compared
             min_count=10,
             min_total_count=15,
             large_n=10,
             min_prop=0.7,
         )
-        save(ct_fig, "filter_by_expr.png")  # CHANGED: saved to file
+        save(ct_fig, "filter_by_expr.png")
         dc.pl.filter_by_prop(
             adata=adata_ct,
             min_prop=0.1,
             min_smpls=2,
         )
-        save(ct_fig, "filter_by_prop.png")  # CHANGED: saved to file
+        save(ct_fig, "filter_by_prop.png")
 
-    # --- cell 51 ---
-    # CHANGED (sc-meta-analysis): decoupler's filter_by_expr with the group, as the book: the minimum group size comes
-    # from the condition, as in the book's group="label"
-    mss = float(adata_ct.obs["condition"].value_counts().min())  # CHANGED: the smallest group, logged and recorded
+    # decoupler's filter_by_expr with the group: the minimum group size comes from the condition
+    mss = float(adata_ct.obs["condition"].value_counts().min())  # the smallest group, logged and recorded
     dc.pp.filter_by_expr(
         adata=adata_ct,
-        group="condition",  # CHANGED: condition (label in the notebook)
+        group="condition",  # the groups compared
         min_count=10,
         min_total_count=15,
         large_n=10,
         min_prop=0.7,
     )
-    n_expr = adata_ct.n_vars  # CHANGED: recorded
+    n_expr = adata_ct.n_vars  # recorded
     dc.pp.filter_by_prop(
         adata=adata_ct,
         min_prop=0.1,
@@ -125,7 +114,7 @@ def gene_filter(adata_ct, ct_fig):  # CHANGED (sc-meta-analysis): cells 49 and 5
 
 
 def drop_zero_samples(adata_ct, label, cell_type, case, rec, fits):
-    # CHANGED (sc-meta-analysis): after the gene filters, a pseudobulk sample whose counts on the
+    # after the gene filters, a pseudobulk sample whose counts on the
     # tested genes sum to zero is dropped from this cell type's fit: it carries no data for any tested gene, and edgeR's
     # TMM is undefined for a zero library. The donor stays in every other fit. Each drop is logged with its cohort. If a
     # condition is left with fewer than 2 donors, the fit is skipped and recorded as with too few donors. The
@@ -150,21 +139,17 @@ def drop_zero_samples(adata_ct, label, cell_type, case, rec, fits):
     return adata_ct
 
 
-def fit(adata_ct, terms, ct_fig, case):  # CHANGED (sc-meta-analysis): cells 53-64 as a function, for the cohorts and the merged fit
-    # CHANGED (sc-meta-analysis): limma-voom in place of PyDESeq2 for cells 53-64, on the same pseudobulk, the same
-    # filters (cells 49-51) and the same design: TMM normalisation, voom, lmFit, eBayes, and the SLE minus control
+def fit(adata_ct, terms, ct_fig, case):  # one cell type's fit, for the cohorts and the merged fit
+    # limma-voom on the filtered pseudobulk counts: TMM normalisation, voom, lmFit, eBayes, and the SLE minus control
     # coefficient. Kept per gene: logFC, the moderated t, df.total, the unadjusted P.Value, the coefficient's
     # stdev.unscaled (recorded; no method reads it), and limma's adj.P.Val, which no meta-analysis method reads; the
-    # donors per group are added by the caller. The PyDESeq2 diagnostic plots of cells 56, 61 and 64 have no limma
-    # counterpart here and are left out.
-    # --- cell 53 ---
-    design = "~ " + " + ".join(terms)  # CHANGED: the cohort's design (the notebook: ~ label)
+    # donors per group are added by the caller.
+    design = "~ " + " + ".join(terms)  # the cohort's design
     counts_ct = adata_ct.X.toarray() if hasattr(adata_ct.X, "toarray") else np.asarray(adata_ct.X)
     with localconverter(ro.default_converter + numpy2ri.converter + pandas2ri.converter):
         ro.globalenv["y"] = counts_ct.T.astype(float)                       # genes x samples, as limma expects
         ro.globalenv["md"] = adata_ct.obs[terms].astype(str).reset_index(drop=True)
         ro.globalenv["genes"] = np.array(adata_ct.var_names, dtype=str)
-    # --- cells 54 and 58, in limma ---
     ro.r(f'''
       rownames(y) <- genes
       md$condition <- relevel(factor(md$condition), ref = "control")      # control the baseline: the coefficient is SLE - control
@@ -185,56 +170,50 @@ def fit(adata_ct, terms, ct_fig, case):  # CHANGED (sc-meta-analysis): cells 53-
         res_df = from_r(ro.r("lim"))                                        # a copy that owns its memory (config.from_r)
     res_df = res_df.reset_index(drop=True)
     ro.r("rm(y, md, genes, X, dge, v, fit, tt, lim); invisible(gc(verbose = FALSE))")
-    # --- cell 66 (plot_paired by replicate) left out ---
-    # CHANGED: the notebook's replicates were measured in both conditions; here each donor has one condition
     return res_df, design
 
 
-def terms_of(obs, covariates):  # CHANGED: design terms with more than one level in the samples, then condition
+def terms_of(obs, covariates):  # design terms with more than one level in the samples, then condition
     return [c for c in covariates if obs[c].nunique() > 1] + ["condition"]
 
 
-def cohort_fits(adata_pb, dataset, case, fig, fits, profiles, kept):  # CHANGED (sc-meta-analysis): one cohort, cells 30-64
+def cohort_fits(adata_pb, dataset, case, fig, fits, profiles, kept):  # one cohort: sample filters, plots and a fit per cell type
     # fig: the cohort's figure folder, or None for no plots. fits, profiles, kept: appended to / filled for the merged
     # fit.
     # Returns the cohort's results over its cell types (None if no cell type was fitted).
-    if fig is not None:  # CHANGED (sc-meta-analysis): no plots in the simulation
-        # --- cell 30 ---
+    if fig is not None:  # no plots in the simulation
         dc.pl.filter_samples(
             adata=adata_pb,
-            groupby=["condition", "cell_type", "batch"],  # CHANGED: this cohort's covariates (label/replicate in the notebook)
+            groupby=["condition", "cell_type", "batch"],  # this cohort's covariates
             min_cells=10,
             min_counts=1000,
             figsize=(5, 8),
         )
-        save(fig, "filter_samples.png")  # CHANGED: saved to file
+        save(fig, "filter_samples.png")
 
-    # --- cell 32 ---
     dc.pp.filter_samples(adata_pb, min_cells=10,min_counts=1000)
 
-    if fig is not None:  # CHANGED (sc-meta-analysis): no plots in the simulation
-        # --- cell 34 ---
-        dc.pl.obsbar(adata=adata_pb, y="cell_type", hue="condition", figsize=(6, 3))  # CHANGED: condition (label in the notebook)
-        save(fig, "obsbar_cell_type.png")  # CHANGED: saved to file
+    if fig is not None:  # no plots in the simulation
+        dc.pl.obsbar(adata=adata_pb, y="cell_type", hue="condition", figsize=(6, 3))  # the groups compared
+        save(fig, "obsbar_cell_type.png")
 
-    profiles.append(adata_pb.copy())  # CHANGED: the cohort's filtered pseudobulk counts, for the merged fit
-    if fig is not None:  # CHANGED (sc-meta-analysis): no plots in the simulation
-        explore(adata_pb, fig)  # CHANGED: cells 38-43
+    profiles.append(adata_pb.copy())  # the cohort's filtered pseudobulk counts, for the merged fit
+    if fig is not None:  # no plots in the simulation
+        explore(adata_pb, fig)
 
-    res_ds = []  # CHANGED: one result table per cell type, written together
-    for cell_type in sorted(adata_pb.obs["cell_type"].unique()):  # CHANGED: every cell type (the notebook shows CD14+ monocytes)
-        # --- cell 47 ---
-        adata_ct = adata_pb[adata_pb.obs["cell_type"] == cell_type].copy()  # CHANGED: as above
-        n = adata_ct.obs["condition"].value_counts()  # CHANGED: a contrast needs donors of both conditions
-        rec = dict(analysis=dataset, cell_type=cell_type, n_case=int(n.get(case, 0)), n_control=int(n.get("control", 0)))  # CHANGED: recorded
-        if n.get(case, 0) < 2 or n.get("control", 0) < 2:  # CHANGED: as above
-            log(f"  {cell_type}: skipped ({n.get(case, 0)} {case}, {n.get('control', 0)} control pseudobulk samples)")  # CHANGED: as above
-            fits.append(rec | dict(status="skipped: fewer than 2 donors in a condition"))  # CHANGED: recorded
-            continue  # CHANGED: as above
-        ct_fig = fig / safe(cell_type) if fig is not None else None  # CHANGED: per-cell-type figures
-        adata_ct, mss, n_expr = gene_filter(adata_ct, ct_fig)  # CHANGED: cells 49 and 51
-        kept[(dataset, cell_type)] = set(adata_ct.var_names)  # CHANGED: genes that pass the cohort's filters
-        # CHANGED (sc-meta-analysis): a cell type whose filters leave fewer than two genes is skipped, as one with too
+    res_ds = []  # one result table per cell type, written together
+    for cell_type in sorted(adata_pb.obs["cell_type"].unique()):  # every cell type
+        adata_ct = adata_pb[adata_pb.obs["cell_type"] == cell_type].copy()
+        n = adata_ct.obs["condition"].value_counts()  # a contrast needs donors of both conditions
+        rec = dict(analysis=dataset, cell_type=cell_type, n_case=int(n.get(case, 0)), n_control=int(n.get("control", 0)))  # recorded
+        if n.get(case, 0) < 2 or n.get("control", 0) < 2:
+            log(f"  {cell_type}: skipped ({n.get(case, 0)} {case}, {n.get('control', 0)} control pseudobulk samples)")
+            fits.append(rec | dict(status="skipped: fewer than 2 donors in a condition"))  # recorded
+            continue
+        ct_fig = fig / safe(cell_type) if fig is not None else None  # per-cell-type figures
+        adata_ct, mss, n_expr = gene_filter(adata_ct, ct_fig)
+        kept[(dataset, cell_type)] = set(adata_ct.var_names)  # genes that pass the cohort's filters
+        # a cell type whose filters leave fewer than two genes is skipped, as one with too
         # few donors is: with no gene limma has nothing to fit, and with one voom stops with "Need at least two genes to
         # fit a mean-variance trend" (both happen in simulated replicates at the lowest depth)
         if adata_ct.n_vars < 2:
@@ -242,41 +221,38 @@ def cohort_fits(adata_pb, dataset, case, fig, fits, profiles, kept):  # CHANGED 
             fits.append(rec | dict(status="skipped: fewer than two genes passed the filters", min_sample_size=round(mss, 2),
                                    genes_filter_by_expr=n_expr, genes=adata_ct.n_vars))
             continue
-        adata_ct = drop_zero_samples(adata_ct, dataset, cell_type, case, rec, fits)  # CHANGED: zero-count samples dropped
+        adata_ct = drop_zero_samples(adata_ct, dataset, cell_type, case, rec, fits)  # zero-count samples dropped
         if adata_ct is None:
             kept.pop((dataset, cell_type), None)  # not fitted, as a cell type with too few donors
             continue
-        terms = terms_of(adata_ct.obs, ["batch", "sex"])  # CHANGED: the design of cell 53; batch remains where a cohort has several (config.batch_of)
-        res_df, design = fit(adata_ct, terms, ct_fig, case)  # CHANGED: cells 53-64
+        terms = terms_of(adata_ct.obs, ["batch", "sex"])  # batch remains where a cohort has several (config.batch_of)
+        res_df, design = fit(adata_ct, terms, ct_fig, case)
 
-        # --- cell 59 ---
-        res_ds.append(res_df.assign(dataset=dataset, cell_type=cell_type, design=design,  # CHANGED: written out instead of res_df.head(10)
+        res_ds.append(res_df.assign(dataset=dataset, cell_type=cell_type, design=design,
                                     n_case=rec["n_case"], n_control=rec["n_control"]))
         fits.append(rec | dict(status="fitted", design=design, min_sample_size=round(mss, 2), genes_filter_by_expr=n_expr,
-                               genes_tested=int(res_df["p_value"].notna().sum()), genes=adata_ct.n_vars))  # CHANGED: recorded
+                               genes_tested=int(res_df["p_value"].notna().sum()), genes=adata_ct.n_vars))  # recorded
         log(f"  {cell_type}: {design}; {rec['n_case']} {case} vs {rec['n_control']} control; smallest group {mss:.0f}; "
             f"{n_expr} genes after filter_by_expr, {adata_ct.n_vars} after filter_by_prop, "
-            f"{int(res_df['p_value'].notna().sum())} with a p-value")  # CHANGED: log
+            f"{int(res_df['p_value'].notna().sum())} with a p-value")
     return pd.concat(res_ds) if res_ds else None
 
 
 def merged_fits(profiles, kept, cohort_names, case, fig, fits):
-    # CHANGED (sc-meta-analysis): the merged analysis: every donor of a cell type, from all cohorts, in one
-    # fit with ~ sex + condition and no cohort or batch term. It runs the reference's pseudobulk DE exactly as each
-    # cohort does (cells 32, 47-58): filter_samples, then its own gene filters (filter_by_expr with the condition, then
-    # filter_by_prop, cells 49 and 51) on the merged samples, then limma-voom on the genes that pass; no gene set comes
+    # The merged analysis: every donor of a cell type, from all cohorts, in one
+    # fit with ~ sex + condition and no cohort or batch term. It runs the pseudobulk DE exactly as each
+    # cohort does: filter_samples, then its own gene filters (filter_by_expr with the condition, then
+    # filter_by_prop) on the merged samples, then limma-voom on the genes that pass; no gene set comes
     # from the cohorts' filters. Only cell types fitted in at least two cohorts are analysed.
     # The samples are the cohorts' pseudobulks, which a joint pseudobulk would give unchanged.
     merged = ad.concat(profiles, merge="same")
     merged.obs_names_make_unique()
-    # --- cell 32 ---
     dc.pp.filter_samples(merged, min_cells=10, min_counts=1000)  # the cohorts' own cut, per sample: a no-op on their profiles
     if fig is not None:  # no plots in the simulation
-        explore(merged.copy(), fig)  # cells 38-43 on the merged samples, coloured by dataset among the covariates
+        explore(merged.copy(), fig)  # exploratory plots of the merged samples, coloured by dataset among the covariates
     res_merged = []
     for cell_type in sorted(merged.obs["cell_type"].unique()):
         cohorts = [d for d in cohort_names if (d, cell_type) in kept]
-        # --- cell 47 ---
         adata_ct = merged[merged.obs["cell_type"] == cell_type].copy()
         n = adata_ct.obs["condition"].value_counts()
         rec = dict(analysis="merged", cell_type=cell_type, n_case=int(n.get(case, 0)), n_control=int(n.get("control", 0)),
@@ -290,7 +266,7 @@ def merged_fits(profiles, kept, cohort_names, case, fig, fits):
             fits.append(rec | dict(status="skipped: fewer than 2 donors in a condition"))
             continue
         ct_fig = fig / safe(cell_type) if fig is not None else None
-        adata_ct, mss, n_expr = gene_filter(adata_ct, ct_fig)  # cells 49 and 51, on the merged samples
+        adata_ct, mss, n_expr = gene_filter(adata_ct, ct_fig)  # on the merged samples
         if adata_ct.n_vars < 2:  # as per cohort: fewer than two genes
             log(f"  merged {cell_type}: skipped (fewer than two genes passed the filters: {adata_ct.n_vars})")
             fits.append(rec | dict(status="skipped: fewer than two genes passed the filters", min_sample_size=round(mss, 2),
@@ -300,7 +276,7 @@ def merged_fits(profiles, kept, cohort_names, case, fig, fits):
         if adata_ct is None:
             continue
         terms = terms_of(adata_ct.obs, ["sex"])  # ~ sex + condition: no cohort or batch term
-        res_df, design = fit(adata_ct, terms, ct_fig, case)  # cells 53-58
+        res_df, design = fit(adata_ct, terms, ct_fig, case)
         res_merged.append(res_df.assign(dataset="merged", cell_type=cell_type, design=design,
                                         n_case=rec["n_case"], n_control=rec["n_control"]))
         fits.append(rec | dict(status="fitted", design=design, min_sample_size=round(mss, 2), genes_filter_by_expr=n_expr,

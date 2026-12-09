@@ -32,7 +32,7 @@ want=$(awk -F'\t' -v libs=" ${LIBS:-} " 'NR>1 && (libs=="  " || index(libs, " "$
 n=$(echo "$want" | wc -w); ok=0; for r in $want; do [ -f "$D/$r/$r.sra.ok" ] && ok=$((ok+1)); done
 [ "$ok" -eq "$n" ] || { echo "only $ok of $n runs of the libraries to submit validated; run pipeline_py/download.sh $DS first"; exit 1; }
 R=$(cd "$P/.." && pwd -P)
-# CHANGED (sc-meta-analysis): the commit check and record only in a git checkout whose top level is R, as in
+# the commit check and record only in a git checkout whose top level is R, as in
 # run.sh; outside one (the Zenodo archive) COMMIT holds nogit-sha256-<sha256 of cr_library.sh and job_localscratch.sh>,
 # the two files copied into the snapshot
 if command -v git >/dev/null && [ "$(git -C "$R" rev-parse --show-toplevel 2>/dev/null)" = "$R" ]; then

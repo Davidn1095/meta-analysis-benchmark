@@ -157,8 +157,7 @@ def one_sided(T, df):
 # written, with limma's df.total as df. limma's stdev.unscaled is not used: under voom's
 # weights t u = coef / sigma, with sigma the residual SD of an observation of weight 1, a unit voom keeps near 1 and not
 # a standardised effect, whereas t sqrt(1/nE + 1/nC) is about coef / (sigma / sqrt(mean weight)), coef over the SD of
-# a typical observation, Cohen's d. These are the FEM and REM inputs; MetaDE.ES is unchanged. The
-# formulas were checked by hand.
+# a typical observation, Cohen's d. These are the FEM and REM inputs; MetaDE.ES is used as the package provides it.
 def cohen_d_prime(t, df, n_e, n_c):
     t, df, n_e, n_c = (np.asarray(x, dtype=float) for x in (t, df, n_e, n_c))
     return (n_e + n_c) * t / (np.sqrt(n_e * n_c) * np.sqrt(df))         # eq. 4: d' = (nE + nC) t / (sqrt(nE nC) sqrt(df))

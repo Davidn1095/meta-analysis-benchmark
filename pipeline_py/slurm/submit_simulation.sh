@@ -7,7 +7,8 @@
 # (--dependency=aftercorr: replicate k's next stage starts when replicate k's stage has finished successfully).
 # One snapshot of pipeline_py/ for the whole sweep (run.sh --snapshot).
 # Usage: bash pipeline_py/slurm/submit_simulation.sh [tag ...]    (no tag: every configuration in the requests table)
-#        DRY=1 prints the sbatch lines without submitting; the variables are those of run.sh's header
+#        DRY=1 prints the sbatch lines without submitting; the variables are those of run.sh's header, and optionally
+#        N_REPLICATES (replicates per configuration, default 30) and SIM_DIR (output folder name, default simulation)
 set -euo pipefail
 cd "$(dirname "$0")/.."   # pipeline_py/
 # shellcheck disable=SC1091

@@ -36,10 +36,10 @@
 #     HCA portal redirects to), which must match the expected size.
 #   Each result is written to stdout and appended to its source's log.
 # The SRA runs are fetched by sra_run(): prefetch checks each file against SRA's MD5; vdb-validate checks it again. A run
-# already downloaded and valid (its .sra.ok marker) is skipped; a failed run is retried up to 3 times. Method as the
-# autoimmune atlas's downloads (prefetch -O . --max-size 60G, SRA Toolkit 3.3.0, parallel streams); CHANGED
-# (sc-meta-analysis): one dataset, no queue file, no disk gate (154 GB for GSE298578). DRY_RUN=1: a validated run is reported as present, and any other is
-# resolved with srapath (its download address, no data transferred), which must succeed.
+# already downloaded and valid (its .sra.ok marker) is skipped; a failed run is retried up to 3 times
+# (prefetch -O . --max-size 60G, SRA Toolkit 3.3.0, parallel streams; about 154 GB for GSE298578).
+# DRY_RUN=1: a validated run is reported as present, and any other is resolved with srapath (its download address,
+# no data transferred), which must succeed.
 set -uo pipefail
 SRC=${1:-}; STREAMS=${2:-3}
 P=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

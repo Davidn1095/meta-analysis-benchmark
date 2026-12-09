@@ -11,9 +11,8 @@
 #   measure   the cohorts' properties the generator is matched to, R through rpy2, on profiles from step 04's
 #             pseudobulk code: composition, cells per donor, donors per group and cell type, cohort-size imbalance,
 #             the between-donor SD target, the batch effect (SD, shape, correlation between types), tau
-#             (DerSimonian-Laird on step 04's per-cohort log2FC and its SE, limma-voom's; the measurement behind the
-#             base level in use, 0.25, was made on PyDESeq2's log2FC and SE and not repeated) and the depth (median
-#             DecontX-corrected UMIs per cell per cohort, over all of the cohort's cells in step 02's object).
+#             (DerSimonian-Laird on step 04's per-cohort log2FC and its SE) and the depth (median DecontX-corrected
+#             UMIs per cell per cohort, over all of the cohort's cells in step 02's object).
 #   solve     splatPop's similarity.scale against the measured between-donor SD: the generator (generator.R, run with
 #             SOLVE_SIMILARITY=1) at the measured depth on 2 cohorts of 16 donors, 8 cases and 8 controls, at the
 #             base cells per donor, one replicate (seed 760001) per step; per cohort, cell type and condition with at
@@ -24,10 +23,11 @@
 #             level bd<NNN>; never splatpop_similarity.tsv, the base's), and SOLVE_SCALE_MIN and SOLVE_SCALE_MAX
 #             [1, 200] the bracket, since a level above the SD at scale 1 needs a scale below 1; unset, the solve is
 #             the one above.
-# Usage: python 06_simulation_parameters.py estimate|measure|solve   (ATLAS_RUN=<folder of 02_integration.py>, default
-#        02_integration; after step 04; estimate and measure take DE_DIR, step 04's folder, default 04_percohort_de)
+# Usage: python 06_simulation_parameters.py estimate|measure|solve   (after step 04)
+# Environment: ATLAS_RUN, the folder of step 02's output, default 02_integration; DE_DIR (estimate and measure), step
+#   04's folder, default 04_percohort_de; SOLVE_SD_TARGET, SOLVE_OUT, SOLVE_SCALE_MIN, SOLVE_SCALE_MAX (solve, above)
 # Input: $PIPELINE_OUT/py/joint/<ATLAS_RUN>/joint.h5ad (layer "counts"), 03_annotation/cells_manual_annotation.tsv.gz,
-#        04_percohort_de/fits.tsv and de_<cohort>.tsv.gz
+#        <DE_DIR>/fits.tsv and de_<cohort>.tsv.gz
 # Output: $PIPELINE_OUT/py/joint/<ATLAS_RUN>/06_simulation_parameters/
 #   splatpop_estimates.rds, splatpop_estimates.tsv   (estimate) the parameters, type, donor, library, cells, splatter
 #   celltype_structure_lupus.tsv, real_data_properties_lupus.tsv   (measure) the measured properties; the depth
@@ -324,7 +324,7 @@ def measure():
     de_dir = run / os.environ.get("DE_DIR", "04_percohort_de")
     out = OUT
 
-    # --- as step 04 (cells 14-28): counts, labels, cells left out, one pseudobulk sample per donor and cell type ---
+    # --- as step 04: counts, labels, cells left out, one pseudobulk sample per donor and cell type ---
     with h5py.File(run / "joint.h5ad", "r") as f:
         adata = ad.AnnData(obs=ad.io.read_elem(f["obs"]), var=ad.io.read_elem(f["var"]))
         adata.layers["counts"] = ad.io.read_elem(f["layers/counts"])

@@ -31,7 +31,7 @@ PARAM_DIR <- Sys.getenv("SIM_PARAMS_DIR"); if (!nzchar(PARAM_DIR)) stop("SIM_PAR
 # DE_FRAC is the proportion of genes with ANY effect, DE and cohort-specific together. At the base, 1000 DE genes (5%)
 # and 333 cohort-specific on top, so 1333 affected (6.667%) with a proportion of cohort-specific genes of 0.25
 DE_FRAC        <- get_env_numeric("DE_FRAC", 0.06667)
-N_TYPES        <- 15L                                  # cell types per donor, one combine each; 15 fitted in every cohort
+N_TYPES        <- 15L                                  # cell types per donor, one combine each
 TOTAL_CELLS    <- get_env_integer("TOTAL_CELLS", 4000) # cells per donor, split across its types
 MIN_CELLS      <- 10L                                  # the application's cut on a profile: step 04's filter_samples,
 MIN_COUNTS     <- 1000L                                # min_cells = 10 and min_counts = 1000
@@ -186,12 +186,11 @@ if (nzchar(Sys.getenv("SIMILARITY_SCALE"))) {
   if (!is.finite(SIMILARITY_SCALE) || SIMILARITY_SCALE <= 0) stop("SIMILARITY_SCALE must be a positive number") }
 if (is.na(SIMILARITY_SCALE) && SOLVE_SIMILARITY != 1) stop("no solved similarity.scale in ", SIM_FILE, ": run with SOLVE_SIMILARITY=1")
 EST <- readRDS(file.path(PARAM_DIR, "splatpop_estimates.rds"))
-# LIBRARY SIZES follow splatter's estimate: splatEstLib fits a lognormal, or a normal where a
-# Shapiro-Wilk test does not reject normality (lib.norm, splatter's documented choice), and splatSimLibSizes draws
-# rlnorm(lib.loc, lib.scale) or rnorm(lib.loc, lib.scale) accordingly. The depth is the design's, so lib.loc moves to it:
-# log(depth) for a lognormal; depth itself for a normal, with lib.scale rescaled by depth / the estimated mean so that
-# the coefficient of variation stays as estimated. Forcing lib.norm to FALSE would read a normal fit's lib.scale
-# (counts) as a log-scale SD.
+# LIBRARY SIZES follow splatter's estimate: splatEstLib fits a lognormal, or a normal where a Shapiro-Wilk test does not
+# reject normality (lib.norm, splatter's documented choice), and splatSimLibSizes draws rlnorm(lib.loc, lib.scale) or
+# rnorm(lib.loc, lib.scale) accordingly. The depth is the design's, so lib.loc moves to it: log(depth) for a lognormal;
+# depth itself for a normal, with lib.scale rescaled by depth / the estimated mean so that the coefficient of variation
+# stays as estimated. Forcing lib.norm to FALSE would read a normal fit's lib.scale (counts) as a log-scale SD.
 LIB_NORM <- isTRUE(getParam(EST$params, "lib.norm"))
 lib_params <- function(depth) {
   if (!LIB_NORM) return(list(lib.norm = FALSE, lib.loc = log(depth), lib.scale = getParam(EST$params, "lib.scale")))
@@ -201,7 +200,7 @@ lib_params <- function(depth) {
 MIN_PARAMS <- do.call(setParams, c(list(EST$params, nGenes = NGENES, group.prob = COMP, batchCells = TOTAL_CELLS, eqtl.n = 0,
                         cde.prob = 0), lib_params(DEPTH), list(
                         similarity.scale = if (is.na(SIMILARITY_SCALE)) 1 else SIMILARITY_SCALE)))
-MIN_GROUP_N <- ceiling(COMP * TOTAL_CELLS)       # splatPopSimulateSC's split of a donor's cells, the same for every donor
+MIN_GROUP_N <- ceiling(COMP * TOTAL_CELLS)       # splatPopSimulateSC's split of a donor's cells, same for every donor
 # SUB_PARENT indexes each simulated cell type's group and batch column, SUB_N its cells per donor: the types themselves
 SUB_PARENT <- seq_len(N_TYPES); SUB_N <- MIN_GROUP_N
 log_msg("generator: splatPop natively within a cohort (splatPopEstimate on Perez controls, ", EST$type, ", ", EST$n_donors, " donors; single cell from ",
@@ -215,8 +214,8 @@ log_msg("generator: splatPop natively within a cohort (splatPopEstimate on Perez
         " | cases per cohort ", paste(CASES_PER_COHORT, collapse = "/"), " of ", paste(DONORS_PER_COHORT, collapse = "/"))
 
 # ===== the generator: splatPop natively within a cohort, three cross-cohort layers on top =====
-#  The population of donors comes from splatPopSimulateMeans, ONE call for every donor of every cohort, so the
-#  cohorts share one set of population gene means, as cohorts sampled from one disease population do: means from a gamma,
+#  The population of donors comes from splatPopSimulateMeans, ONE call for every donor of every cohort, so the cohorts
+#  share one set of population gene means, as cohorts sampled from one disease population do: means from a gamma,
 #  each donor's mean from a normal with splatPop's between-donor CV by bin of expression (negatives floored by
 #  splatPop), cell types as splatPop's groups (lognormal GroupDE factors at splatter's defaults, the donor's
 #  deviation shared fully across them), no eQTL (there are no genotypes) and no native condition effect. Its
@@ -229,8 +228,8 @@ log_msg("generator: splatPop natively within a cohort (splatPopEstimate on Perez
 #  cell types, as splatPop's is, and so is its TAU deviate.
 # splatPopSimulateMeans, step for step and under its own seed, but returning the population's means before the cell
 # types are applied (E, genes x donors) and each type's GroupDE factor, instead of one genes x donors matrix per type,
-# which at 25 types and many donors would hold a large matrix per worker. type_mean() rebuilds a type's means for one donor
-# exactly as splatPopSimEffects and splatPopSimConditionalEffects do (the type's factor, negatives to 0, then
+# which with many types and donors would hold a large matrix per worker. type_mean() rebuilds a type's means for one
+# donor exactly as splatPopSimEffects and splatPopSimConditionalEffects do (the type's factor, negatives to 0, then
 # anything not positive to 1e-5; the condition factor is 1 with one condition), so the values are the same.
 pop_means <- function(vcf, params) { ns <- asNamespace("splatter")
   nG <- getParam(params, "nGroups"); groups <- paste0("Group", seq_len(nG))
@@ -278,13 +277,15 @@ replicate_setup <- function(seed) {
     if (TAU > 0) v[act] <- v[act] + rnorm(length(act), 0, TAU); v })
   dimnames(lfcT) <- dimnames(lfc_ck) <- list(GENES, COHORT_NAMES)
   cond <- lapply(seq_len(K_COHORTS), function(ci) sample(rep(c("case", "control"), c(CASES_PER_COHORT[ci], nd[ci] - CASES_PER_COHORT[ci]))))
+  # the batch effects on a stream of their own, one column per type
   BE <- local({ old <- .Random.seed; on.exit(assign(".Random.seed", old, envir = .GlobalEnv))
-    set.seed(seed + 104729L); lapply(seq_len(K_COHORTS), function(ci) batch_effect(max(SUB_PARENT))) })   # one column per type
+    set.seed(seed + 104729L); lapply(seq_len(K_COHORTS), function(ci) batch_effect(max(SUB_PARENT))) })
   list(seed = seed, nd = nd, off = off, pm = pm, truth = truth, lfcT = lfcT, lfc_ck = lfc_ck, cond = cond, BE = BE) }
 task_cells <- function(st, ci, t) {
   n <- SUB_N[t]; p <- SUB_PARENT[t]
   set.seed(st$seed * 1000L + (ci - 1L) * 50L + t)
-  keep <- if (n >= MIN_CELLS) seq_len(st$nd[ci]) else integer(0)   # the split is fixed, so a type is in for every donor or none
+  # the split is fixed, so a type is in for every donor or none
+  keep <- if (n >= MIN_CELLS) seq_len(st$nd[ci]) else integer(0)
   dn <- if (length(keep)) paste0(COHORT_NAMES[ci], "_d", keep) else character(0)
   cells <- vector("list", length(keep))
   for (j in seq_along(keep)) { d <- keep[j]

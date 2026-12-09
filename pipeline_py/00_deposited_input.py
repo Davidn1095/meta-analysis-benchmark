@@ -1,5 +1,5 @@
-"""Step 00 (deposited-matrix route): write a deposited cell-called matrix in the
-standard per-library input layout that Cell Ranger outputs also follow:
+"""Step 00: write the per-library inputs of one dataset, from a deposited cell-called matrix (GSE135779) or from Cell
+Ranger outputs (Perez, GSE298578), in one standard layout:
 
   input/<dataset>/libraries.tsv          library, filtered_h5, raw_h5, cells_tsv, n_called, n_called_source
   input/<dataset>/<library>/filtered_feature_bc_matrix.h5   reference gene IDs (GRCh38-2024-A)
@@ -7,34 +7,24 @@ standard per-library input layout that Cell Ranger outputs also follow:
   input/<dataset>/donors.tsv             donor_id, sample_id, condition, sex_reported, age, ...
   input/<dataset>/gene_map.tsv           deposited feature -> reference gene ID and how
 
-Genes are mapped to GRCh38-2024-A by Ensembl ID (version stripped), then, for IDs not in the reference, by a
-symbol that names exactly one reference gene not otherwise matched; deposited rows that reach the same
-reference gene are summed. A library carries only the reference genes its deposit has (CHANGED: no
-all-zero rows for absent genes, which gene_map.tsv lists); the step 02 merge keeps the genes shared by all
-datasets. Counts must be non-negative integers.
+Deposited-matrix route (GSE135779, adult and paediatric arms, each with its sample sheet in inputs/): genes are
+mapped to GRCh38-2024-A by Ensembl ID (version stripped), then, for IDs not in the reference, by a symbol that names
+exactly one reference gene not otherwise matched; deposited rows that reach the same reference gene are summed. A
+library carries only the reference genes its deposit has (no all-zero rows for absent genes, which gene_map.tsv
+lists); the step 02 merge keeps the genes shared by all datasets. Counts must be non-negative integers.
 
-Cell Ranger route (CHANGED): for Perez and GSE253568 the counts are our Cell Ranger 10.0.0 outputs (copies
-kept with the atlas's data), and only the labels come from the deposited objects (Perez:
-the h5ad's barcode, sample and donor; GSE253568: the hashtag labels with the atlas's hashtag-genotype
-rule). CHANGED: the counts are exon-only, rebuilt from Cell Ranger's molecule_info.h5
-(molecules with umi_type 1) into input/<dataset>/<library>/filtered_feature_bc_matrix.h5 and
-raw_feature_bc_matrix.h5, keeping Cell Ranger's cell calls; libraries.tsv points to them. Labelled cells that our
-Cell Ranger does not call are dropped and counted; n_called is Cell Ranger's called-cell count. GSE157278 has no
-route: it is excluded, and as a public-FASTQ dataset it would go through Cell Ranger if it were included again.
+Cell Ranger route (Perez, GSE298578): the counts are Cell Ranger 10.0.0 outputs, recounted from the public FASTQ
+files. For Perez only the labels come from the deposited h5ad (barcode, sample and donor); GSE298578 has one donor
+per library, and every cell Cell Ranger calls belongs to it. The counts are exon-only, rebuilt from Cell Ranger's
+molecule_info.h5 (molecules with umi_type 1) into input/<dataset>/<library>/filtered_feature_bc_matrix.h5 and
+raw_feature_bc_matrix.h5, keeping Cell Ranger's cell calls; libraries.tsv points to them. Labelled cells that Cell
+Ranger does not call are dropped and counted; n_called is Cell Ranger's called-cell count.
 
 Usage: python 00_deposited_input.py <dataset>   (Perez, GSE135779_adult, GSE135779_paediatric or GSE298578)
-Variables: SC_META_DATA, the data folder download.sh and cellranger/ write to; PEREZ_DIR, the GSE174188 folder, where
-cellranger/ is $SC_META_DATA/cellranger/Perez or a link to it; REF_DIR, 10x Genomics' refdata-gex-GRCh38-2024-A.
-
-Copied from the autoimmune atlas. Changes are marked CHANGED (sc-meta-analysis):
-  - datasets: the four lupus cohorts; the Sjögren's routes (GSE253568, GSE316482, HRA003613) are removed;
-  - GSE135779: one route for both arms, each with its sample sheet in inputs/ (the paediatric arm is excluded from the
-    atlas by its age criterion and included here);
-  - GSE298578: Cell Ranger route, recounted from FASTQ with Cell Ranger 10.0.0, exon-only; all cells called by our
-    Cell Ranger, one donor per library. Cell Ranger's calls are kept, as for Perez: the book takes the quantifier's
-    cell calls;
-  - input paths: Perez labels and Cell Ranger outputs are read, unchanged, from the atlas data folder; the GEO
-    deposits from this project's data folder.
+Variables: PIPELINE_OUT, the output root (inputs go to $PIPELINE_OUT/input/<dataset>/); SC_META_DATA, the data folder
+download.sh and cellranger/ write to (GSE135779/, GSE298578/, cellranger/GSE298578/); PEREZ_DIR, the GSE174188 folder
+(raw/GSE174188.h5ad from CELLxGENE and cellranger/<library>/, where cellranger/ is $SC_META_DATA/cellranger/Perez or a
+link to it); REF_DIR, 10x Genomics' refdata-gex-GRCh38-2024-A.
 """
 import gzip
 import os
@@ -49,22 +39,21 @@ import scipy.sparse as sp
 
 from config import DEV_ROOT, INPUT_ROOT, REF_DIR, env_path, log, write_10x_h5
 
-# CHANGED (sc-meta-analysis): Perez (labels and Cell Ranger outputs) is read from PEREZ_DIR, the GEO deposits and the
-# GSE298578 Cell Ranger outputs from this project's data folder, SC_META_DATA
+# Perez (labels and Cell Ranger outputs) is read from PEREZ_DIR, the GEO deposits and the GSE298578 Cell Ranger outputs
+# from the data folder, SC_META_DATA
 PEREZ = env_path("PEREZ_DIR", "the GSE174188 folder (raw/GSE174188.h5ad from CELLxGENE and cellranger/<library>/)")
 DATA = env_path("SC_META_DATA", "the data folder (GSE135779/, GSE298578/, cellranger/GSE298578/)")
 RAW = {
     "Perez": PEREZ,
-    "GSE135779": DATA / "GSE135779",  # CHANGED (sc-meta-analysis): both arms; same deposit as the atlas copy
+    "GSE135779": DATA / "GSE135779",  # both arms
     "GSE298578": DATA / "GSE298578",
 }
-# CHANGED: Cell Ranger outputs of the public-FASTQ route, sha256-verified copies of
-# the atlas's; CHANGED (sc-meta-analysis): GSE298578 recounted for this project
+# Cell Ranger outputs of the public-FASTQ route
 CELLRANGER = {"Perez": RAW["Perez"] / "cellranger", "GSE298578": DATA / "cellranger" / "GSE298578"}
 CR_DIR = {}
 CONDITION = {"healthy": "control", "normal": "control", "HD": "control", "sle": "SLE", "SLE": "SLE",
              "systemic lupus erythematosus": "SLE",
-             "Healthy donor": "control", "pediatric SLE donor": "SLE"}  # CHANGED (sc-meta-analysis): GSE298578 labels
+             "Healthy donor": "control", "pediatric SLE donor": "SLE"}  # last two: GSE298578 labels
 
 
 def reference_genes():
@@ -84,7 +73,7 @@ def reference_genes():
 
 def map_to_reference(dep_ids, dep_names, ref):
     """Map deposited genes to GRCh38-2024-A. Return (n_kept x n_dep aggregation matrix, the
-    reference genes kept, gene_map table). CHANGED: Ensembl ID first (version stripped); a
+    reference genes kept, gene_map table). Ensembl ID first (version stripped); a
     deposited gene whose ID is not in the reference is then mapped by its symbol, where the symbol names
     exactly one reference gene that no deposited ID matched and no other deposited symbol claims. Deposited
     IDs reaching the same reference gene are summed. Only reference genes present in the deposit are kept
@@ -141,7 +130,7 @@ def write_library(ds, lib, X_genes_cells, barcodes, cells, genes):  # genes: the
 
 
 def exon_only_matrices(ds, lib, cr, d, called, ref):
-    """CHANGED: exon-only counts from Cell Ranger's molecule_info.h5, which holds every
+    """Exon-only counts from Cell Ranger's molecule_info.h5, which holds every
     counted molecule with umi_type 1 (transcriptomic) or 0 (counted only because Cell Ranger 10 includes introns).
     Molecules with umi_type 1 are counted per barcode and gene; the filtered matrix keeps Cell Ranger's called
     barcodes (pass_filter, checked against its filtered matrix), the raw matrix every barcode with an exonic UMI
@@ -175,8 +164,8 @@ def exon_only_matrices(ds, lib, cr, d, called, ref):
 
 
 def cellranger_library(ds, lib, cells, ref):
-    """CHANGED: Cell Ranger route. Counts come from our Cell Ranger outputs, exon-only (CHANGED, see
-    exon_only_matrices); cells.tsv holds the labelled cells that our Cell Ranger also called.
+    """Cell Ranger route. Counts come from the Cell Ranger outputs, exon-only (see exon_only_matrices); cells.tsv
+    holds the labelled cells that Cell Ranger also called.
     cells: barcode (10x form), sample_id, donor_id."""
     cr = CELLRANGER[ds] / CR_DIR.get(ds, {}).get(lib, lib)
     with h5py.File(cr / "filtered_feature_bc_matrix.h5", "r") as f:
@@ -192,7 +181,7 @@ def cellranger_library(ds, lib, cells, ref):
     inc = cells.barcode.isin(set(called)).values
     d = INPUT_ROOT / ds / lib
     d.mkdir(parents=True, exist_ok=True)
-    n_exon, n_umis = exon_only_matrices(ds, lib, cr, d, called, ref)  # CHANGED: exon-only
+    n_exon, n_umis = exon_only_matrices(ds, lib, cr, d, called, ref)
     cells[inc].to_csv(d / "cells.tsv", sep="\t", index=False)
     log(ds, lib, f"{len(called)} called by Cell Ranger; {len(cells)} labelled, {int((~inc).sum())} of them not called (dropped)")
     return {"library": lib, "filtered_h5": str(d / "filtered_feature_bc_matrix.h5"),
@@ -217,8 +206,8 @@ def perez(ref):
     # CELLxGENE appends merge suffixes to the 10x barcode (AAAC...-1-1-0-0-...); keep the 10x barcode
     meta["barcode"] = pd.Series(obs[obs.attrs["_index"]][:].astype(str)).str.extract(r"^([ACGT]+-\d+)")[0].values
     f.close()
-    # CHANGED: counts from our Cell Ranger outputs; the h5ad gives only the labels, so its raw/X and the gene
-    # mapping are not read
+    # counts from the Cell Ranger outputs; the h5ad gives only the labels, so its raw/X and the gene mapping are not
+    # read
     libs = []
     for lib, idx in meta.groupby("library_uuid", observed=True).indices.items():
         cells = pd.DataFrame({"barcode": meta.barcode.values[idx], "sample_id": meta.sample_uuid.values[idx],
@@ -229,14 +218,10 @@ def perez(ref):
                            "condition": s.disease.map(CONDITION), "sex_reported": s.sex,
                            "age": s.development_stage, "disease_state": s.disease_state,
                            "processing_cohort": s.Processing_Cohort, "author_id": s.ind_cov})
-    return libs, donors, None, "Cell Ranger 10.0.0 molecule_info, exon-only"  # CHANGED: Cell Ranger route, exon-only
+    return libs, donors, None, "Cell Ranger 10.0.0 molecule_info, exon-only"
 
 
-# CHANGED: no route for GSE157278, which is excluded; as a public-FASTQ dataset it would go through Cell Ranger
-# if it were included again
-
-
-def gse135779(ref, arm):  # CHANGED (sc-meta-analysis): one route for both arms; arm = adult or paediatric
+def gse135779(ref, arm):  # one route for both arms; arm = adult or paediatric
     ds = f"GSE135779_{arm}"
     r = RAW["GSE135779"] / "raw/extracted"
     s = pd.read_csv(Path(__file__).resolve().parent / f"inputs/{ds}_samples.tsv", sep="\t", dtype=str)
@@ -257,13 +242,13 @@ def gse135779(ref, arm):  # CHANGED (sc-meta-analysis): one route for both arms;
     return libs, donors, gm, "deposited Cell Ranger 2.1.0 filtered matrix"
 
 
-def gse298578(ref):  # CHANGED (sc-meta-analysis): Cell Ranger route, one library and one donor per sample
+def gse298578(ref):  # Cell Ranger route, one library and one donor per sample
     s = pd.read_csv(Path(__file__).resolve().parent / "inputs/GSE298578_samples.tsv", sep="\t", dtype=str)
     libs = []
     for _, S in s.iterrows():
         with h5py.File(CELLRANGER["GSE298578"] / S.gsm / "filtered_feature_bc_matrix.h5", "r") as f:
             called = f["matrix/barcodes"][:].astype(str)
-        # no author labels: every cell our Cell Ranger calls belongs to the library's one donor
+        # no author labels: every cell Cell Ranger calls belongs to the library's one donor
         cells = pd.DataFrame({"barcode": called, "sample_id": S["sample"], "donor_id": S["sample"]})
         libs.append(cellranger_library("GSE298578", S.gsm, cells, ref))
     donors = pd.DataFrame({"donor_id": s["sample"], "sample_id": s["sample"], "condition": s.geo_group.map(CONDITION),
@@ -274,7 +259,7 @@ def gse298578(ref):  # CHANGED (sc-meta-analysis): Cell Ranger route, one librar
 if __name__ == "__main__":
     ds = sys.argv[1]
     ref = reference_genes()
-    # CHANGED (sc-meta-analysis): the four lupus cohorts
+    # the four lupus cohorts
     routes = {"Perez": perez, "GSE135779_adult": lambda r: gse135779(r, "adult"),
               "GSE135779_paediatric": lambda r: gse135779(r, "paediatric"), "GSE298578": gse298578}
     if ds not in routes:
@@ -288,7 +273,7 @@ if __name__ == "__main__":
     if donors.condition.isna().any():
         sys.exit(f"{ds}: unmapped condition label(s)")
     donors.to_csv(out / "donors.tsv", sep="\t", index=False)
-    if gm is None:  # CHANGED: Cell Ranger route, counts already on the reference; no gene map
+    if gm is None:  # Cell Ranger route, counts already on the reference; no gene map
         log(f"{ds}: {len(lt)} libraries, {lt.n_called.sum()} cells called by Cell Ranger, "
             f"{lt.n_labelled.sum()} labelled, {lt.n_labelled_not_called.sum()} labelled but not called (dropped), "
             f"{donors.donor_id.nunique()} donors, {donors.sample_id.nunique()} samples")
