@@ -153,7 +153,7 @@ def fit(adata_ct, terms, ct_fig, case):  # one cell type's fit, for the cohorts 
     ro.r(f'''
       rownames(y) <- genes
       md$condition <- relevel(factor(md$condition), ref = "control")      # control the baseline: the coefficient is SLE - control
-      X <- model.matrix({design}, data = md)                              # the cohort's design (cell 53)
+      X <- model.matrix({design}, data = md)                              # the cohort's design
       cf <- "condition{case}"
       if (!cf %in% colnames(X)) stop("no coefficient ", cf, " in the design")
       dge <- suppressMessages(calcNormFactors(DGEList(y), method = "TMM"))  # TMM (edgeR 4 notes the alias normLibSizes)

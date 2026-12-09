@@ -192,7 +192,7 @@ i <- as.integer(i)
 p <- as.integer(p)
 dims <- as.integer(dims)
 
-# CHANGED: x_tod/i_tod/p_tod/dims_tod coerced below, only when raw droplets exist
+# x_tod/i_tod/p_tod/dims_tod are coerced below, only when raw droplets exist
 
 # Reconstruct sparse matrices
 data <- new("dgCMatrix",
@@ -204,16 +204,16 @@ data <- new("dgCMatrix",
 # Assign row and column names
 rownames(data) <- genes
 colnames(data) <- cells
-# CHANGED: data_tod built in the DecontX block below; its names are not needed by DecontX
+# the raw droplets are built in the DecontX block below; DecontX does not need their names
 
-# CHANGED: DecontX instead of SoupX, with the notebook's clusters (z) and seed 12345
+# DecontX, with the clusters made above (z) and seed 12345
 bg <- NULL
 if (has_tod) {
   bg <- SingleCellExperiment(list(counts = new("dgCMatrix", Dim = as.integer(dims_tod), x = as.numeric(x_tod),
                                                i = as.integer(i_tod), p = as.integer(p_tod))))
 }
 sce <- decontX(SingleCellExperiment(list(counts = data)), z = soupx_groups, background = bg, seed = 12345)
-out <- as(round(decontXcounts(sce)), "CsparseMatrix")  # CHANGED: rounding as SoupX adjustCounts(roundToInt = TRUE)
+out <- as(round(decontXcounts(sce)), "CsparseMatrix")  # corrected counts rounded to integers
 contamination <- sce$decontX_contamination
 """)
     with localconverter(ro.default_converter + pandas2ri.converter + numpy2ri.converter):
@@ -264,10 +264,10 @@ dims <- as.integer(dims)
 data_mat <- new("dgCMatrix", Dim = dims, x = x, i = i, p = p)
 
 set.seed(123)
-# CHANGED (sc-meta-analysis): scDblFinder reports a failed xgboost training iteration only as a
+# scDblFinder reports a failed xgboost training iteration only as a
 # warning ("A training iteration failed with the error: ...") and still returns classes; here it stops the step
 sce <- withCallingHandlers(
-  scDblFinder(SingleCellExperiment(list(counts = data_mat)), dbr = dbr),  # CHANGED: dbr passed
+  scDblFinder(SingleCellExperiment(list(counts = data_mat)), dbr = dbr),  # the expected doublet rate is passed explicitly
   warning = function(w) if (grepl("training iteration failed", conditionMessage(w), fixed = TRUE))
     stop("scDblFinder training failed: ", conditionMessage(w)))
 
